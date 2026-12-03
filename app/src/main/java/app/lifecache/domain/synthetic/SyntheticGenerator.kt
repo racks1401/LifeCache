@@ -18,11 +18,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/**
- * Builds a deterministic demo week with ground truth: days from (last Thursday - 3)
- * to today. Same seed, clock and zone always give the same world.
- * All names are fictional and coordinates are synthetic offsets from a base point.
- */
 class SyntheticGenerator(
     private val seed: Long,
     private val clock: Clock,
@@ -63,7 +58,6 @@ class SyntheticGenerator(
             truth += day.truth
         }
 
-        // Today is partial: nothing after "now".
         val visible = signals.filter { it.startMs <= nowMs }.map { s ->
             if (s.endMs != null && s.endMs > nowMs) s.copy(endMs = nowMs) else s
         }
@@ -99,7 +93,6 @@ class SyntheticGenerator(
         }
     }
 
-    /** Writes one day of signals and truth. */
     private inner class DayWriter(private val date: LocalDate, private val random: Random) {
         val signals = mutableListOf<RawSignal>()
         val truth = mutableListOf<TruthEvent>()
@@ -116,8 +109,6 @@ class SyntheticGenerator(
         private fun id(type: SourceType) = "demo-$dayTag-${type.name.lowercase()}-${counter++}"
 
         private fun minutes(n: Int) = n * MS_PER_MIN
-
-        // ---- Location ----
 
         fun stay(spot: Spot, fromMs: Long, toMs: Long, stepMin: Int, truthLabel: String? = spot.label, endInclusive: Boolean = true) {
             var t = fromMs
@@ -151,8 +142,6 @@ class SyntheticGenerator(
                 title = "Location point", metaJson = Meta.of("provider" to "demo"), provenance = Provenance.DEMO,
             )
         }
-
-        // ---- Other sources ----
 
         fun photo(ms: Long, spot: Spot?, exifSkewMin: Int = 0) {
             val name = "IMG_${fileStamp(ms)}.jpg"
@@ -255,9 +244,6 @@ class SyntheticGenerator(
 
         private fun jitterMin(maxMin: Int) = random.nextInt(-maxMin, maxMin + 1)
 
-        // ---- Day patterns ----
-
-        /** Last Thursday. Matches the golden table in CLAUDE.md section 8. */
         fun heroDay() {
             stay(hostel, at(0, 0), at(8, 41), stepMin = 10)
             trip(hostel, seminarHall, at(8, 41), at(9, 12), stepMin = 5)
@@ -284,7 +270,6 @@ class SyntheticGenerator(
             stay(hostel, at(17, 20), at(23, 50), stepMin = 10)
         }
 
-        /** The day before the hero day: two Library photos 50 min apart, nothing in between (rule R2). */
         fun studyDay() {
             stay(hostel, at(0, 0), at(9, 30), stepMin = 10)
             app(at(9, 0), at(9, 20), "Browser", "com.example.browser", "BROWSER")
@@ -296,7 +281,6 @@ class SyntheticGenerator(
             message(at(21, 5), "Project Group", "Slides look good, see you tomorrow")
         }
 
-        /** Normal class day with a little seeded variation. */
         fun classDay() {
             val leave = at(8, 30) + minutes(jitterMin(CLASS_JITTER_MIN))
             stay(hostel, at(0, 0), leave, stepMin = 10)
@@ -320,13 +304,11 @@ class SyntheticGenerator(
             if (date.dayOfWeek == DayOfWeek.MONDAY) voice(at(10, 15), VOICE_SHORT_MS)
         }
 
-        /** Friday: two signals only. */
         fun sparseDay() {
             photo(at(13, 10), null)
             message(at(19, 40), "Family", "Reached safely")
         }
 
-        /** Saturday: at the hostel all day with a few messages. */
         fun homeDay() {
             stay(hostel, at(0, 0), at(23, 50), stepMin = 15)
             message(at(11, 20), "Hostel friends", "Anyone up for cricket?")
@@ -362,7 +344,6 @@ class SyntheticGenerator(
         private const val DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         private val FILE_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
 
-        /** Most recent Thursday strictly before [today]. */
         fun lastThursday(today: LocalDate): LocalDate =
             today.minusDays(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.THURSDAY))
     }

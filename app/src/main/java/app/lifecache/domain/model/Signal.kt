@@ -2,23 +2,15 @@ package app.lifecache.domain.model
 
 import kotlinx.serialization.Serializable
 
-/**
- * One candidate time for a signal, with where it came from.
- * [label] tells apart candidates that share a TimestampSource
- * (for example "date_added" and "date_modified" are both FILE_MTIME).
- */
 @Serializable
 data class TimeCandidate(
     val epochMs: Long,
     val source: TimestampSource,
+    // Tells apart candidates with the same source, like date_added and date_modified.
     val label: String = source.name.lowercase(),
 )
 
-/**
- * A fragment as an adapter read it, before it has a database id.
- * Adapters fill in every time candidate they can find; picking the final
- * time is the aligner's job (later step). [startMs] holds a provisional pick.
- */
+// startMs is a provisional pick; the aligner decides the final time.
 data class RawSignal(
     val sourceType: SourceType,
     val externalId: String,
@@ -39,7 +31,6 @@ data class RawSignal(
     val contentHash: String? = null,
 )
 
-/** A stored, normalized fragment. */
 data class Signal(
     val id: Long,
     val sourceType: SourceType,

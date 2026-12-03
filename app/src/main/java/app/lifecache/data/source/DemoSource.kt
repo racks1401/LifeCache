@@ -7,7 +7,6 @@ import app.lifecache.domain.model.TimeRange
 import app.lifecache.domain.synthetic.SyntheticWorld
 import java.time.Instant
 
-/** Exposes one source type of a generated demo world through the normal adapter interface. */
 class DemoSource(override val type: SourceType, private val world: SyntheticWorld) : SignalSource {
     override val requiredPermissions: List<String> = emptyList()
 

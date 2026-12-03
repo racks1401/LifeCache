@@ -6,11 +6,7 @@ import app.lifecache.domain.model.SourceType
 import app.lifecache.domain.model.TimeRange
 import java.time.Instant
 
-/**
- * One adapter per kind of trace. Adapters map platform data into [RawSignal].
- * They never throw for a missing permission: they report it in [availability]
- * and return an empty list from [read].
- */
+// A missing permission is reported by availability(); read() then returns an empty list.
 interface SignalSource {
     val type: SourceType
     val requiredPermissions: List<String>

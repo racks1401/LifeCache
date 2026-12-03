@@ -53,7 +53,8 @@ fun LifeCacheNavHost(startWithOnboarding: Boolean) {
                             },
                             icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(stringResource(tab.label)) },
-                            // Neutral selection: teal and violet are reserved for direct and inferred evidence.
+
+                            // Teal and violet are reserved for direct and inferred evidence.
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.onSurface,
                                 selectedTextColor = MaterialTheme.colorScheme.onSurface,

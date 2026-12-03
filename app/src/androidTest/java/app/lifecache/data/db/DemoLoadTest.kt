@@ -22,7 +22,6 @@ import org.junit.runner.RunWith
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-/** Loads the demo week into a real (in-memory) Room database. */
 @RunWith(AndroidJUnit4::class)
 class DemoLoadTest {
     private lateinit var db: LifeCacheDatabase

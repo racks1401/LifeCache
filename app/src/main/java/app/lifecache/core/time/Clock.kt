@@ -3,11 +3,6 @@ package app.lifecache.core.time
 import java.time.Instant
 import java.time.ZoneId
 
-/**
- * Time source for everything in LifeCache. Inject this instead of calling
- * System.currentTimeMillis() so the pipeline stays deterministic in tests.
- * Pure Kotlin (java.time only) so domain code can use it.
- */
 interface Clock {
     fun nowMs(): Long
     fun zone(): ZoneId

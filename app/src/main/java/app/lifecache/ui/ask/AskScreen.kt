@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import app.lifecache.R
 import app.lifecache.ui.theme.Spacing
 
-/** Placeholder until questions are built. */
 @Composable
 fun AskScreen(modifier: Modifier = Modifier) {
     Column(

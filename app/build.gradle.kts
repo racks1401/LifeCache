@@ -44,7 +44,6 @@ android {
         unitTests.isReturnDefaultValues = true
     }
     sourceSets {
-        // Room schema JSON is used by migration tests.
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
     }
 }
@@ -102,10 +101,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
 
-/**
- * Fails the build if the merged manifest asks for network access.
- * LifeCache is fully on-device; INTERNET and ACCESS_NETWORK_STATE must never appear.
- */
 abstract class CheckNoInternetTask : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)

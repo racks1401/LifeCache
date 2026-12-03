@@ -22,7 +22,6 @@ import app.lifecache.domain.model.TimeRange
 import app.lifecache.ui.theme.LifeCacheTheme
 import app.lifecache.ui.theme.Spacing
 
-/** All shared components on one surface. Used by previews and the theme smoke test. */
 @Composable
 fun ComponentGallery(modifier: Modifier = Modifier) {
     val hour = 3_600_000L

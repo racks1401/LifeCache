@@ -21,7 +21,7 @@ import kotlin.math.sqrt
 
 class SyntheticGeneratorTest {
     private val zone = ZoneId.of("Asia/Kolkata")
-    private val today = LocalDate.of(2026, 12, 3) // a Thursday
+    private val today = LocalDate.of(2026, 12, 3)
     private val now = LocalDateTime.of(today, LocalTime.of(15, 0)).atZone(zone).toInstant().toEpochMilli()
     private val clock = FixedClock(now, zone)
     private val hero = LocalDate.of(2026, 11, 26)
@@ -124,10 +124,10 @@ class SyntheticGeneratorTest {
         assertTrue(pts.any { it.startMs == at(hero, 9, 12) && meters(it.lat!!, it.lon!!, hall.lat, hall.lon) < 20 })
         assertTrue(pts.any { it.startMs == at(hero, 11, 15) })
         assertTrue(pts.any { it.startMs == at(hero, 11, 52) })
-        // Gap: no points between the canteen and 17:20 at the hostel.
+
         assertTrue(pts.none { it.startMs > at(hero, 11, 52) && it.startMs < at(hero, 17, 20) })
         assertTrue(pts.any { it.startMs == at(hero, 17, 20) && meters(it.lat!!, it.lon!!, hostel.lat, hostel.lon) < 20 })
-        // Inside the Seminar Hall stay, good points are at most 5 min apart.
+
         val hallPts = pts.filter { it.startMs in at(hero, 9, 12)..at(hero, 11, 15) && it.accuracyM!! < 100 }
         assertTrue(hallPts.zipWithNext().all { (a, b) -> b.startMs - a.startMs <= 5 * 60_000 })
     }
@@ -145,9 +145,9 @@ class SyntheticGeneratorTest {
         val libPhotos = wed.filter { it.sourceType == SourceType.PHOTO }
         assertEquals(listOf(at(hero.minusDays(1), 14, 0), at(hero.minusDays(1), 14, 50)), libPhotos.map { it.startMs })
         assertTrue(wed.none { it.sourceType == SourceType.LOCATION && it.startMs in libPhotos[0].startMs..libPhotos[1].startMs })
-        assertEquals(2, s.on(hero.plusDays(1)).size) // Friday
-        assertEquals(0, s.on(hero.plusDays(3)).size) // Sunday
-        assertTrue(s.on(hero.plusDays(2)).count { it.sourceType == SourceType.MESSAGE } >= 3) // Saturday
+        assertEquals(2, s.on(hero.plusDays(1)).size)
+        assertEquals(0, s.on(hero.plusDays(3)).size)
+        assertTrue(s.on(hero.plusDays(2)).count { it.sourceType == SourceType.MESSAGE } >= 3)
         assertTrue(s.on(today).isNotEmpty())
     }
 

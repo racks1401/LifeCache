@@ -17,7 +17,6 @@ import app.lifecache.domain.model.TimestampSource.MEDIASTORE_TAKEN
 import app.lifecache.domain.model.TimestampSource.SYSTEM_EVENT
 import app.lifecache.domain.model.TimestampSource.USER_CONFIRMED
 
-/** Every tunable number of the pipeline lives here. Nothing is hard-coded elsewhere. */
 data class PipelineConfig(
     val stayRadiusM: Double = 150.0,
     val stayMinDurationMin: Int = 8,
@@ -43,7 +42,6 @@ data class PipelineConfig(
         EXIF_OFFSET to 1.0, SYSTEM_EVENT to 1.0, USER_CONFIRMED to 1.0, MEDIASTORE_TAKEN to 0.95,
         FILENAME to 0.75, EXIF_NO_OFFSET to 0.70, FILE_MTIME to 0.55, CALENDAR_SCHEDULE to 1.0,
     ),
-    // Added in STEP 1: confidence band edges for the UI (High >= 0.75, Medium >= 0.50).
     val highConfidenceMin: Double = 0.75,
     val mediumConfidenceMin: Double = 0.50,
 ) {

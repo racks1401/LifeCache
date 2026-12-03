@@ -4,12 +4,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeParseException
 
-/**
- * Parses the capture time that camera and screenshot apps put in file names.
- * Supported: IMG_20261126_102134.jpg, PXL_20261126_102134567.jpg, VID_20261126_102134.mp4,
- * Screenshot_20261126-102134.png, Screenshot_2026-11-26-10-21-34-123_app.png,
- * Screenshot_20261126_102134.png. The name has no zone, so it is read in [zone].
- */
 object FilenameTimestamp {
     private val compact = Regex("""^(?:IMG|PXL|VID|Screenshot)[_-](\d{8})[_-](\d{6})""", RegexOption.IGNORE_CASE)
     private val dashed = Regex("""^Screenshot[_-](\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(\d{2})""", RegexOption.IGNORE_CASE)

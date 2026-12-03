@@ -29,12 +29,9 @@ import kotlin.math.abs
 
 data class DayCell(val date: LocalDate, val count: Int)
 
-/** One raw signal as shown in the temporary Days view. */
 data class SignalRow(
     val signal: Signal,
-    /** Candidates that disagree with the chosen time by more than the conflict tolerance. */
     val disagreeing: List<TimeCandidate>,
-    /** Start time of an earlier signal with the same content hash, if any. */
     val duplicateOfMs: Long?,
 )
 
@@ -47,7 +44,6 @@ data class DaysUiState(
     val zoneId: String = "UTC",
 )
 
-/** Temporary raw view used to verify ingestion. Replaced by the reconstruction view later. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DaysViewModel @Inject constructor(
@@ -97,7 +93,8 @@ class DaysViewModel @Inject constructor(
                 duplicateOfMs = dup,
             )
         }
-        // Location points are numerous; list them last so the other sources stay easy to scan.
+
+        // Location points are numerous, so they go last.
         return rows.groupBy { it.signal.sourceType }
             .toSortedMap(compareBy<SourceType> { it == SourceType.LOCATION }.thenBy { it.ordinal })
             .map { (type, list) -> SourceGroup(type, list) }

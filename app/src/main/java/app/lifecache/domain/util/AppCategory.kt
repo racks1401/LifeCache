@@ -1,15 +1,9 @@
 package app.lifecache.domain.util
 
-/** Simple app categories used for app-activity labels. */
 enum class AppCategory { PRESENTATION, MESSAGING, BROWSER, NOTES, OTHER }
 
-/**
- * Maps a package name to a category with a small table of common apps.
- * [platformCategory] is ApplicationInfo.category passed in as a plain Int
- * (so this stays free of android.* imports); see [PlatformCategory].
- */
 object AppCategorizer {
-    /** Mirrors the ApplicationInfo.CATEGORY_* values used as a fallback. */
+    // Copies of ApplicationInfo.CATEGORY_* so domain stays free of android imports.
     object PlatformCategory {
         const val SOCIAL = 4
         const val PRODUCTIVITY = 7

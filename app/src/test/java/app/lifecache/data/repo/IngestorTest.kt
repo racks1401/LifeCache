@@ -28,7 +28,6 @@ import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 
-/** In-memory SignalDao that honours the unique (provenance, sourceType, externalId) index. */
 private class FakeSignalDao : SignalDao {
     val rows = mutableListOf<SignalEntity>()
     val batchSizes = mutableListOf<Int>()

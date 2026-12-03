@@ -6,7 +6,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** System sans only. Scale: Title 22, Section 16 semi-bold, Body 14, Caption 12. */
 val LifeCacheTypography = Typography(
     headlineSmall = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp),
     titleLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
@@ -20,7 +19,6 @@ val LifeCacheTypography = Typography(
     labelSmall = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp),
 )
 
-/** Monospace, tabular figures for timestamps so columns of times line up. */
 val TimeTextStyle = TextStyle(
     fontFamily = FontFamily.Monospace,
     fontSize = 13.sp,

@@ -1,6 +1,5 @@
 package app.lifecache.domain.model
 
-/** A reconstructed timeline item. Built by the pipeline in a later step. */
 data class Event(
     val id: Long,
     val kind: EventKind,

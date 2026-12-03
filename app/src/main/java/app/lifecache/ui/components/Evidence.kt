@@ -49,7 +49,6 @@ fun evidenceColor(evidenceClass: EvidenceClass): Color = when (evidenceClass) {
     EvidenceClass.INFERRED -> LifeCacheTheme.colors.inferred
 }
 
-/** Draws a solid (DIRECT) or dashed (INFERRED) rounded outline. */
 fun Modifier.evidenceOutline(evidenceClass: EvidenceClass, color: Color, radius: Dp, stroke: Dp = ChipStroke): Modifier =
     drawBehind {
         val px = stroke.toPx()
@@ -67,7 +66,6 @@ fun Modifier.evidenceOutline(evidenceClass: EvidenceClass, color: Color, radius:
         )
     }
 
-/** "Direct evidence" (solid, check icon) or "Inferred" (dashed, bulb icon). Never color alone. */
 @Composable
 fun EvidenceChip(evidenceClass: EvidenceClass, modifier: Modifier = Modifier) {
     val color = evidenceColor(evidenceClass)
@@ -109,7 +107,6 @@ fun bandLabel(band: ConfidenceBand): String = stringResource(
     },
 )
 
-/** "High 0.82": band text plus number, outlined in the evidence color. */
 @Composable
 fun ConfidencePill(
     confidence: Double,
@@ -129,7 +126,6 @@ fun ConfidencePill(
     )
 }
 
-/** A ring filled to [confidence], with the number in the middle. Dashed track for inferred items. */
 @Composable
 fun ConfidenceRing(
     confidence: Double,

@@ -21,7 +21,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.toList
 
-/** Ingests the last [DAYS] days for every enabled real source. Each source fails on its own. */
 @HiltWorker
 class IngestWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -31,7 +30,6 @@ class IngestWorker @AssistedInject constructor(
     private val settings: SettingsRepository,
     private val clock: Clock,
 ) : CoroutineWorker(context, params) {
-
     override suspend fun doWork(): Result {
         val current = settings.current()
         val sources = registry.real.values.filter { current.isEnabled(it.type) }
@@ -44,7 +42,7 @@ class IngestWorker @AssistedInject constructor(
         return Result.success()
     }
 
-    /** Needed for expedited work on Android 11 and older. */
+    // Only used for expedited work on Android 11 and older.
     override suspend fun getForegroundInfo(): ForegroundInfo {
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
         manager?.createNotificationChannel(

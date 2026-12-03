@@ -12,7 +12,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Every shared component renders in both themes, with text labels (state is never color-only). */
 @RunWith(AndroidJUnit4::class)
 class ThemeSmokeTest {
     @get:Rule val rule = createComposeRule()

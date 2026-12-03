@@ -3,7 +3,6 @@ package app.lifecache.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-/** Raw tokens from CLAUDE.md section 9. Use roles (MaterialTheme / LifeCacheTheme.colors), not these, in UI code. */
 internal object DarkTokens {
     val background = Color(0xFF0B0F14)
     val surface = Color(0xFF121821)
@@ -18,7 +17,7 @@ internal object DarkTokens {
     val onAccent = Color(0xFF0B0F14)
 }
 
-/** Light theme: same roles, accents darkened to keep >= 4.5:1 text contrast on the light surfaces. */
+// Accents are darker here to keep 4.5:1 text contrast.
 internal object LightTokens {
     val background = Color(0xFFF6F8FB)
     val surface = Color(0xFFFFFFFF)
@@ -33,7 +32,6 @@ internal object LightTokens {
     val onAccent = Color(0xFFFFFFFF)
 }
 
-/** LifeCache-specific roles that Material 3 has no slot for. */
 @Immutable
 data class LifeCacheColors(
     val direct: Color,

@@ -8,14 +8,10 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-/**
- * Turns EXIF DateTimeOriginal ("yyyy:MM:dd HH:mm:ss") plus the optional
- * OffsetTimeOriginal ("+05:30") into a time candidate. Without an offset the
- * wall-clock time is read in [deviceZone] and marked EXIF_NO_OFFSET.
- */
 object ExifTime {
     private val format = DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss")
 
+    // Without an offset the wall-clock time is read in the device zone.
     fun parse(dateTimeOriginal: String?, offsetTimeOriginal: String?, deviceZone: ZoneId): TimeCandidate? {
         if (dateTimeOriginal.isNullOrBlank()) return null
         val local = try {

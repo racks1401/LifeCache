@@ -10,7 +10,8 @@ import java.time.ZoneId
 class ModelTest {
     @Test fun dayRangeIsDstSafe() {
         val berlin = ZoneId.of("Europe/Berlin")
-        // 2026-03-29: clocks go forward, the day has 23 hours.
+
+        // Clocks go forward that day in Berlin.
         assertEquals(23 * 3_600_000L, TimeRange.ofDay(LocalDate.of(2026, 3, 29), berlin).durationMs)
         assertEquals(24 * 3_600_000L, TimeRange.ofDay(LocalDate.of(2026, 11, 26), berlin).durationMs)
     }

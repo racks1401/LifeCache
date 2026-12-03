@@ -55,7 +55,7 @@ class SignalDaoTest {
         val second = dao.insertAll(listOf(signal("a"), signal("c")))
         assertEquals(listOf(-1L), second.filter { it == -1L })
         assertEquals(3, dao.countByProvenance(Provenance.REAL))
-        // Same externalId under another provenance or type is a different row.
+
         dao.insertAll(listOf(signal("a", provenance = Provenance.DEMO), signal("a", type = SourceType.SCREENSHOT)))
         assertEquals(5, dao.countAll().first())
     }

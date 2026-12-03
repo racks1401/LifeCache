@@ -5,7 +5,7 @@ import app.lifecache.domain.model.TimeCandidate
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/** JSON codec for time candidates, kept outside the converter so Room's processor sees only simple types. */
+// Kept out of Converters so Room's KSP processor only sees simple types.
 internal object CandidateJson {
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(TimeCandidate.serializer())

@@ -48,7 +48,6 @@ data class SignalEntity(
     val ingestedAtMs: Long,
 )
 
-/** Full-text index over signal title and text, kept in sync by Room triggers. */
 @Fts4(contentEntity = SignalEntity::class)
 @Entity(tableName = "signal_fts")
 data class SignalFtsEntity(

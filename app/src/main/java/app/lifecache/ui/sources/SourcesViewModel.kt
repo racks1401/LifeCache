@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** What the card's main button does. */
 enum class SourceAction { NONE, GRANT, OPEN_SETTINGS, PICK_FOLDER, SYNC, COMING_NEXT_STEP }
 
 data class SourceCardState(
@@ -60,7 +59,6 @@ class SourcesViewModel @Inject constructor(
     private val scheduler: IngestScheduler,
     private val clock: Clock,
 ) : ViewModel() {
-
     private val availability = MutableStateFlow<Map<SourceType, SourceAvailability>>(emptyMap())
     private val busy = MutableStateFlow(false)
 
@@ -131,7 +129,6 @@ class SourcesViewModel @Inject constructor(
         else -> SourceAction.NONE
     }
 
-    /** Re-checks permissions; called when the screen resumes (the user may have changed them in settings). */
     fun refreshAvailability() {
         viewModelScope.launch {
             availability.value = registry.real.mapValues { (_, source) ->

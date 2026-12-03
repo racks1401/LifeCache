@@ -29,10 +29,8 @@ enum class DataMode { DEMO, REAL }
 
 enum class LabelSource { AUTO, USER }
 
-/** Whether a source can currently be read. */
 enum class SourceAvailability { GRANTED, DENIED, NEEDS_IMPORT, UNSUPPORTED }
 
-/** Which provenances belong to a data mode. DEMO data is never mixed with real data. */
 fun DataMode.provenances(): List<Provenance> = when (this) {
     DataMode.DEMO -> listOf(Provenance.DEMO)
     DataMode.REAL -> listOf(Provenance.REAL, Provenance.IMPORTED)

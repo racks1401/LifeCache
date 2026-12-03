@@ -4,10 +4,6 @@ import app.lifecache.domain.model.SourceType
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * The real (on-phone) adapters by type. LOCATION and MESSAGE come from file
- * imports and SMS, which arrive in the next step, so they have no adapter yet.
- */
 @Singleton
 class SourceRegistry @Inject constructor(
     photo: PhotoSource,

@@ -33,7 +33,8 @@ class MainActivity : ComponentActivity() {
                     val ready = state as? MainUiState.Ready
                     if (ready != null) {
                         LaunchedEffect(ready.screenProtection) { applyScreenProtection(ready.screenProtection) }
-                        // Start destination is fixed once; later changes to onboardingDone must not reset navigation.
+
+                        // Decided once, so finishing onboarding does not reset navigation.
                         val startWithOnboarding = remember { !ready.onboardingDone }
                         LifeCacheNavHost(startWithOnboarding = startWithOnboarding)
                     }

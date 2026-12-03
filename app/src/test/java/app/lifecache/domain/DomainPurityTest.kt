@@ -4,7 +4,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Rule 4: domain/ is pure Kotlin. Fails if any domain file imports android.* or androidx.*. */
 class DomainPurityTest {
     @Test fun noAndroidImports() {
         val root = File("src/main/java/app/lifecache/domain")

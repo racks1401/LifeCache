@@ -3,11 +3,7 @@ package app.lifecache.core.logging
 import android.util.Log
 import app.lifecache.BuildConfig
 
-/**
- * Thin logging wrapper. Only logs in debug builds. Callers must pass
- * counts, source types and error class names only: never titles, text,
- * file names, coordinates or URIs (no PII in logs).
- */
+// Log counts and class names only, never titles, text, paths or coordinates.
 object Logger {
     private const val TAG = "LifeCache"
 

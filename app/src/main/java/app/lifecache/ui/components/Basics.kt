@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.lifecache.ui.theme.Spacing
 
-/** The standard card: surface color, hairline outline, 12 dp radius, 16 dp padding. */
 @Composable
 fun LCCard(
     modifier: Modifier = Modifier,

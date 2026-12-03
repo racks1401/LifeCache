@@ -20,10 +20,6 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
-/**
- * Voice notes from recorder folders. Metadata only: the audio is never read or stored.
- * Start = modified time minus duration (recorders write the file when they stop).
- */
 class AudioSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,
@@ -64,6 +60,7 @@ class AudioSource @Inject constructor(
                 val name = c.getString(iName).orEmpty()
                 out += RawSignal(
                     sourceType = type, externalId = "audio:$id", kind = SignalKind.OBSERVED,
+                    // Recorders write the file when recording stops.
                     startMs = modifiedMs - durationMs, endMs = modifiedMs, zoneId = zone.id,
                     timeSource = TimestampSource.FILE_MTIME,
                     timeCandidates = listOf(TimeCandidate(modifiedMs, TimestampSource.FILE_MTIME, "date_modified")),

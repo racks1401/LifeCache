@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import app.lifecache.R
 import app.lifecache.domain.model.SourceType
 
-/** One distinct Material icon and one name per source type. */
 val SourceType.icon: ImageVector
     get() = when (this) {
         SourceType.PHOTO -> Icons.Outlined.PhotoCamera

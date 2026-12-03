@@ -12,7 +12,6 @@ import androidx.compose.ui.res.stringResource
 import app.lifecache.R
 import app.lifecache.ui.theme.Spacing
 
-/** Placeholder until the privacy checklist is built. */
 @Composable
 fun PrivacyScreen(modifier: Modifier = Modifier) {
     Column(

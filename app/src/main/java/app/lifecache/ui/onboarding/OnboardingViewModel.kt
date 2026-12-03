@@ -16,7 +16,6 @@ import javax.inject.Inject
 
 enum class OnboardingPage { WHAT, EVIDENCE, PRIVACY, CHOICE, PERMISSIONS, FINISH }
 
-/** The "Connect my data" walk-through, one permission at a time. */
 enum class PermissionStep { PHOTOS, AUDIO, CALENDAR, USAGE, DOCUMENTS }
 
 data class OnboardingUiState(
@@ -64,7 +63,6 @@ class OnboardingViewModel @Inject constructor(
 
     fun connect() = _state.update { it.copy(page = OnboardingPage.PERMISSIONS, step = PermissionStep.PHOTOS) }
 
-    /** Moves past the current permission step, whether it was granted or skipped. */
     fun stepDone(partialPhotos: Boolean = false) = _state.update { s ->
         val nextStep = PermissionStep.entries.getOrNull(s.step.ordinal + 1)
         s.copy(

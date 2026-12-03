@@ -19,7 +19,6 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
-/** Camera photos (screenshots excluded). Stores URI and metadata only, never the image. */
 class PhotoSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,

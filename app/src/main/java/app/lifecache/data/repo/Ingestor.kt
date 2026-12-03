@@ -23,11 +23,6 @@ sealed interface IngestProgress {
     data class Failed(override val type: SourceType, val errorClass: String) : IngestProgress
 }
 
-/**
- * Reads each source and writes its signals in batches. Duplicates are dropped by the
- * unique index on (provenance, sourceType, externalId). Each source fails on its own:
- * an exception is reported as [IngestProgress.Failed] and the next source still runs.
- */
 class Ingestor(
     private val signalDao: SignalDao,
     private val ingestStateDao: IngestStateDao,

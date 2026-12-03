@@ -12,7 +12,6 @@ val LifeCacheShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp),
 )
 
-/** 4/8 dp spacing grid. */
 object Spacing {
     val xs = 4.dp
     val s = 8.dp

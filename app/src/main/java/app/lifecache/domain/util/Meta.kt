@@ -6,7 +6,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-/** Small helpers for the flat key/value metadata stored as JSON on each signal. */
 object Meta {
     private val json = Json { ignoreUnknownKeys = true }
 

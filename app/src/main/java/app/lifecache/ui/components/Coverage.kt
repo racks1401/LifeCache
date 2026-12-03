@@ -34,7 +34,6 @@ import app.lifecache.ui.theme.Spacing
 
 enum class SourceStatus { ACTIVE, NEEDS_PERMISSION, NEEDS_IMPORT, DEMO, UNSUPPORTED, OFF }
 
-/** Status with icon and text, never color alone. */
 @Composable
 fun StatusChip(status: SourceStatus, modifier: Modifier = Modifier) {
     val colors = LifeCacheTheme.colors
@@ -55,7 +54,6 @@ fun StatusChip(status: SourceStatus, modifier: Modifier = Modifier) {
 private val HatchSpacing = 6.dp
 private val HatchStroke = 1.5.dp
 
-/** Diagonal hatch in the "unknown" color: used wherever there is no evidence. */
 fun DrawScope.drawHatch(color: Color, topLeft: Offset, size: Size, spacing: Float, stroke: Float) {
     clipRect(topLeft.x, topLeft.y, topLeft.x + size.width, topLeft.y + size.height) {
         var x = topLeft.x - size.height
@@ -79,10 +77,6 @@ fun HatchedBox(modifier: Modifier = Modifier, color: Color = LifeCacheTheme.colo
     }
 }
 
-/**
- * The signature element: one bar for [range]. Teal (solid) where direct evidence exists,
- * violet (dashed edge) where inferred, hatched gray where nothing is known.
- */
 @Composable
 fun CoverageBar(
     range: TimeRange,

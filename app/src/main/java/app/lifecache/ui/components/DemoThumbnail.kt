@@ -15,10 +15,6 @@ import androidx.compose.ui.unit.dp
 import app.lifecache.domain.model.SourceType
 import app.lifecache.ui.theme.LifeCacheTheme
 
-/**
- * Procedural thumbnail for demo photos and screenshots: a tinted card with a few
- * shapes derived from [seed] and the source icon. No image assets, no network.
- */
 @Composable
 fun DemoThumbnail(type: SourceType, seed: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val hash = seed.hashCode()

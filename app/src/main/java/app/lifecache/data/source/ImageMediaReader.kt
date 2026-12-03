@@ -15,7 +15,6 @@ import app.lifecache.domain.util.FilenameTimestamp
 import java.io.IOException
 import java.time.ZoneId
 
-/** One row from MediaStore.Images, metadata only. */
 data class ImageRow(
     val id: Long,
     val uri: Uri,
@@ -32,12 +31,7 @@ data class ImageRow(
 
 data class ExifInfo(val time: TimeCandidate?, val lat: Double?, val lon: Double?)
 
-/**
- * Reads image metadata from MediaStore. With Android 14 partial access only the
- * user-selected subset comes back, which needs no special handling here.
- */
 class ImageMediaReader(private val context: Context) {
-
     fun query(range: TimeRange): List<ImageRow> {
         val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.MediaColumns.RELATIVE_PATH
@@ -89,9 +83,9 @@ class ImageMediaReader(private val context: Context) {
         return rows
     }
 
-    /** Reads EXIF from the original file so GPS is not redacted (needs ACCESS_MEDIA_LOCATION). */
     fun readExif(row: ImageRow, zone: ZoneId, canReadLocation: Boolean): ExifInfo {
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canReadLocation) {
+            // Without the original, Android strips GPS from EXIF.
             MediaStore.setRequireOriginal(row.uri)
         } else {
             row.uri
@@ -119,7 +113,6 @@ class ImageMediaReader(private val context: Context) {
         }
     }
 
-    /** Time candidates in order of preference; the provisional pick uses the quality table. */
     fun candidates(row: ImageRow, exif: TimeCandidate?, zone: ZoneId): List<TimeCandidate> = buildList {
         if (exif?.source == TimestampSource.EXIF_OFFSET) add(exif)
         row.takenMs?.let { add(TimeCandidate(it, TimestampSource.MEDIASTORE_TAKEN, "date_taken")) }

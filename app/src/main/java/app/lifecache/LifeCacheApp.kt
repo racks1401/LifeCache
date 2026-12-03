@@ -9,7 +9,6 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class LifeCacheApp : Application(), Configuration.Provider {
-
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var ingestScheduler: IngestScheduler
 

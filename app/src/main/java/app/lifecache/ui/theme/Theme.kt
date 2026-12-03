@@ -67,8 +67,8 @@ private val LightScheme = lightColorScheme(
 
 val LocalLifeCacheColors = staticCompositionLocalOf { DarkLifeCacheColors }
 
-/** Dark-first theme. No dynamic color: the evidence colors carry meaning and must stay fixed. */
 @Composable
+// No dynamic color: the evidence colors carry meaning.
 fun LifeCacheTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,

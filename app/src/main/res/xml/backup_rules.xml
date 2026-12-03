@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Backup is disabled (allowBackup=false). Exclude everything on older devices as well. -->
 <full-backup-content>
     <exclude domain="root" path="." />
     <exclude domain="file" path="." />

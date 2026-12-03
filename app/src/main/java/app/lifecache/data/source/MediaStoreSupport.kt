@@ -7,7 +7,6 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import app.lifecache.domain.model.SourceAvailability
 
-/** Permission helpers shared by the media adapters. */
 object MediaPermissions {
     val images: List<String> = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> listOf(
@@ -33,7 +32,6 @@ object MediaPermissions {
     fun granted(context: Context, permission: String) =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-    /** Full or Android 14 partial ("selected photos") access both count as granted. */
     fun imageAvailability(context: Context): SourceAvailability {
         val full = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             granted(context, Manifest.permission.READ_MEDIA_IMAGES)

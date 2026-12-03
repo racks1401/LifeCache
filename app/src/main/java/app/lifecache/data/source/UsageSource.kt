@@ -26,17 +26,12 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
-/**
- * Foreground app sessions from UsageStatsManager. Android keeps only about a week
- * of events, so the periodic worker snapshots them into Room.
- */
 class UsageSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,
 ) : SignalSource {
     override val type = SourceType.APP_ACTIVITY
 
-    /** Special access, granted in system settings rather than through a runtime dialog. */
     override val requiredPermissions: List<String> = emptyList()
 
     override suspend fun availability(): SourceAvailability =
@@ -93,7 +88,7 @@ class UsageSource @Inject constructor(
         private const val MIN_SESSION_MS = 20_000L
         private const val SYSTEM_UI = "com.android.systemui"
 
-        // ACTIVITY_RESUMED / ACTIVITY_PAUSED share values with the older MOVE_TO_FOREGROUND / BACKGROUND.
+        // Same values as the old MOVE_TO_FOREGROUND / MOVE_TO_BACKGROUND.
         private const val RESUMED = 1
         private const val PAUSED = 2
 

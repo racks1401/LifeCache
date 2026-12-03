@@ -31,10 +31,6 @@ import java.time.Instant
 import javax.inject.Inject
 import kotlin.coroutines.resume
 
-/**
- * Screenshots with on-device OCR (ML Kit bundled model, no download).
- * OCR runs once per file: if a stored signal has the same id and size, its text is reused.
- */
 class ScreenshotSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,
@@ -98,7 +94,6 @@ class ScreenshotSource @Inject constructor(
         }
     }
 
-    /** Decodes with a power-of-two sample size, then scales so the long edge is at most [MAX_OCR_EDGE_PX]. */
     private fun decodeDownscaled(uri: Uri): Bitmap? = try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }

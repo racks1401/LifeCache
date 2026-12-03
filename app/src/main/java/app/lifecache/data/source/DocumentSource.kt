@@ -22,10 +22,6 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
-/**
- * Documents in folders the user picked with the system folder picker (SAF).
- * Reads names, types, sizes and modified times only; file contents are never opened.
- */
 class DocumentSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,
@@ -96,7 +92,6 @@ class DocumentSource @Inject constructor(
     }
 
     companion object {
-        /** Root folder is depth 0, so files up to three levels below the picked folder are read. */
         const val MAX_DEPTH = 3
 
         fun isDocumentMime(mime: String): Boolean =

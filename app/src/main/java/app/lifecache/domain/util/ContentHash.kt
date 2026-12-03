@@ -3,7 +3,6 @@ package app.lifecache.domain.util
 import java.io.InputStream
 import java.security.MessageDigest
 
-/** SHA-1 of the first [HEAD_BYTES] bytes plus the size. Cheap duplicate detection without copying media. */
 object ContentHash {
     const val HEAD_BYTES = 64 * 1024
 
@@ -21,7 +20,6 @@ object ContentHash {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** Deterministic hash for synthetic content (demo duplicates share it). */
     fun ofText(text: String): String {
         val digest = MessageDigest.getInstance("SHA-1").digest(text.toByteArray())
         return digest.joinToString("") { "%02x".format(it) }

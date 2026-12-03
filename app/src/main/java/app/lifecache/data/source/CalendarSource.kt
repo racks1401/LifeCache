@@ -20,7 +20,6 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
-/** Calendar instances in the range. These are plans (PLANNED), not observations. */
 class CalendarSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,
@@ -67,7 +66,7 @@ class CalendarSource @Inject constructor(
         out
     }
 
-    /** Count only; attendee names are never read. */
+    // Count only, attendee names are never read.
     private fun attendeeCount(eventId: Long): Int = context.contentResolver.query(
         CalendarContract.Attendees.CONTENT_URI, arrayOf(CalendarContract.Attendees._ID),
         "${CalendarContract.Attendees.EVENT_ID} = ?", arrayOf(eventId.toString()), null,

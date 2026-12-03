@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.toList
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Loads and clears the synthetic demo week. Only DEMO rows are ever touched. */
 @Singleton
 class DemoLoader @Inject constructor(
     private val signalDao: SignalDao,
