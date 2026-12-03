@@ -1,0 +1,35 @@
+package app.lifecache.data.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+
+@Database(
+    entities = [
+        SignalEntity::class,
+        SignalFtsEntity::class,
+        EventEntity::class,
+        EventSignalEntity::class,
+        PlaceEntity::class,
+        ContradictionEntity::class,
+        EdgeEntity::class,
+        FeedbackEntity::class,
+        IngestStateEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+@TypeConverters(Converters::class)
+abstract class LifeCacheDatabase : RoomDatabase() {
+    abstract fun signalDao(): SignalDao
+    abstract fun ingestStateDao(): IngestStateDao
+    abstract fun placeDao(): PlaceDao
+    abstract fun eventDao(): EventDao
+    abstract fun contradictionDao(): ContradictionDao
+    abstract fun edgeDao(): EdgeDao
+    abstract fun feedbackDao(): FeedbackDao
+
+    companion object {
+        const val NAME = "lifecache.db"
+    }
+}

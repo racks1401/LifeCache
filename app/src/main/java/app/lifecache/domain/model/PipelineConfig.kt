@@ -1,0 +1,59 @@
+package app.lifecache.domain.model
+
+import app.lifecache.domain.model.SourceType.APP_ACTIVITY
+import app.lifecache.domain.model.SourceType.CALENDAR
+import app.lifecache.domain.model.SourceType.DOCUMENT
+import app.lifecache.domain.model.SourceType.LOCATION
+import app.lifecache.domain.model.SourceType.MESSAGE
+import app.lifecache.domain.model.SourceType.PHOTO
+import app.lifecache.domain.model.SourceType.SCREENSHOT
+import app.lifecache.domain.model.SourceType.VOICE_NOTE
+import app.lifecache.domain.model.TimestampSource.CALENDAR_SCHEDULE
+import app.lifecache.domain.model.TimestampSource.EXIF_NO_OFFSET
+import app.lifecache.domain.model.TimestampSource.EXIF_OFFSET
+import app.lifecache.domain.model.TimestampSource.FILENAME
+import app.lifecache.domain.model.TimestampSource.FILE_MTIME
+import app.lifecache.domain.model.TimestampSource.MEDIASTORE_TAKEN
+import app.lifecache.domain.model.TimestampSource.SYSTEM_EVENT
+import app.lifecache.domain.model.TimestampSource.USER_CONFIRMED
+
+/** Every tunable number of the pipeline lives here. Nothing is hard-coded elsewhere. */
+data class PipelineConfig(
+    val stayRadiusM: Double = 150.0,
+    val stayMinDurationMin: Int = 8,
+    val stayMinPoints: Int = 3,
+    val stayMaxPointGapMin: Int = 20,
+    val burstWindowSec: Int = 60,
+    val episodeAttachPadMin: Int = 5,
+    val maxSpeedKmh: Double = 150.0,
+    val outlierAccuracyM: Double = 500.0,
+    val timeConflictToleranceMin: Int = 10,
+    val gapMinForInferenceMin: Int = 6,
+    val unknownGapMinMin: Int = 30,
+    val inferredConfidenceCap: Double = 0.70,
+    val redundancyFactor: Double = 0.5,
+    val corroborationBonus: Double = 0.05,
+    val contradictionPenaltyPerSeverity: Double = 0.25,
+    val placeClusterRadiusM: Double = 100.0,
+    val sourceWeight: Map<SourceType, Double> = mapOf(
+        PHOTO to 0.85, SCREENSHOT to 0.70, VOICE_NOTE to 0.80, LOCATION to 0.80,
+        APP_ACTIVITY to 0.75, MESSAGE to 0.80, DOCUMENT to 0.55, CALENDAR to 0.40,
+    ),
+    val timestampQuality: Map<TimestampSource, Double> = mapOf(
+        EXIF_OFFSET to 1.0, SYSTEM_EVENT to 1.0, USER_CONFIRMED to 1.0, MEDIASTORE_TAKEN to 0.95,
+        FILENAME to 0.75, EXIF_NO_OFFSET to 0.70, FILE_MTIME to 0.55, CALENDAR_SCHEDULE to 1.0,
+    ),
+    // Added in STEP 1: confidence band edges for the UI (High >= 0.75, Medium >= 0.50).
+    val highConfidenceMin: Double = 0.75,
+    val mediumConfidenceMin: Double = 0.50,
+) {
+    fun quality(source: TimestampSource): Double = timestampQuality[source] ?: 0.0
+
+    fun band(confidence: Double): ConfidenceBand = when {
+        confidence >= highConfidenceMin -> ConfidenceBand.HIGH
+        confidence >= mediumConfidenceMin -> ConfidenceBand.MEDIUM
+        else -> ConfidenceBand.LOW
+    }
+}
+
+enum class ConfidenceBand { HIGH, MEDIUM, LOW }
