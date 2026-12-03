@@ -1,0 +1,132 @@
+<resources>
+    <string name="app_name">LifeCache</string>
+
+    <!-- Tabs -->
+    <string name="tab_ask">Ask</string>
+    <string name="tab_days">Days</string>
+    <string name="tab_sources">Sources</string>
+    <string name="tab_privacy">Privacy</string>
+
+    <!-- Sources -->
+    <string name="source_photo">Photos</string>
+    <string name="source_screenshot">Screenshots</string>
+    <string name="source_voice_note">Voice notes</string>
+    <string name="source_location">Location history</string>
+    <string name="source_calendar">Calendar</string>
+    <string name="source_message">Messages</string>
+    <string name="source_document">Documents</string>
+    <string name="source_app_activity">App activity</string>
+
+    <!-- Evidence and confidence -->
+    <string name="evidence_direct">Direct evidence</string>
+    <string name="evidence_inferred">Inferred</string>
+    <string name="confidence_high">High</string>
+    <string name="confidence_medium">Medium</string>
+    <string name="confidence_low">Low</string>
+    <string name="cd_confidence">Confidence %1$s, %2$s</string>
+    <string name="cd_coverage">Coverage: %1$d minutes direct, %2$d minutes inferred, %3$d minutes with no evidence</string>
+
+    <!-- Status -->
+    <string name="status_active">Active</string>
+    <string name="status_needs_permission">Needs permission</string>
+    <string name="status_needs_import">Needs import</string>
+    <string name="status_demo">Demo</string>
+    <string name="status_unsupported">Not supported</string>
+    <string name="status_off">Off</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title">Components</string>
+    <string name="gallery_sample_place">Seminar Hall</string>
+
+    <!-- Common actions -->
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_start">Start</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_pick_folder">Pick folder</string>
+    <string name="action_sync">Sync</string>
+
+    <!-- Onboarding -->
+    <string name="onb_what_title">Your day, put back together</string>
+    <string name="onb_what_body">Photos, screenshots, voice notes, calendar entries, documents and app use leave traces. LifeCache lines them up on one timeline so you can ask what happened.</string>
+    <string name="onb_evidence_title">Evidence first, guesses labeled</string>
+    <string name="onb_evidence_body">Every line says whether a record shows it happened or whether LifeCache is reasoning from gaps and plans. Where there is nothing to go on, it says so.</string>
+    <string name="onb_privacy_title">Stays on this phone</string>
+    <string name="onb_privacy_body">LifeCache has no internet access. It reads metadata from your files, never copies your photos or audio, and keeps everything on this phone.</string>
+    <string name="onb_choice_title">How do you want to start?</string>
+    <string name="onb_demo_title">Sample week</string>
+    <string name="onb_demo_body">A made-up week with fictional places. No permissions needed.</string>
+    <string name="onb_try_demo">Try demo data</string>
+    <string name="onb_connect_title">Your own data</string>
+    <string name="onb_connect_body">Choose sources one at a time. You can skip any of them.</string>
+    <string name="onb_connect">Connect my data</string>
+    <string name="onb_finish_title">One more choice</string>
+    <string name="onb_partial_photos">You shared selected photos only. LifeCache will use just those. You can change this in system settings.</string>
+    <string name="snippets_title">Keep message snippets</string>
+    <string name="snippets_body">Store the first 80 characters of imported messages to help search. Off by default.</string>
+
+    <!-- Permissions -->
+    <string name="perm_progress">Step %1$d of %2$d</string>
+    <string name="perm_photos_title">Photos and screenshots</string>
+    <string name="perm_photos_reason">Capture times and photo locations show where you were. Screenshot text is read on this phone.</string>
+    <string name="perm_photos_partial_hint">You can share only some photos. LifeCache works with whatever you choose.</string>
+    <string name="perm_audio_title">Voice notes</string>
+    <string name="perm_audio_reason">Recording times and lengths only. Audio is never played, copied or stored.</string>
+    <string name="perm_calendar_title">Calendar</string>
+    <string name="perm_calendar_reason">Plans help explain gaps. Attendee names are never read.</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage_reason">Which apps were open and when. Find LifeCache in the list and turn it on, then come back.</string>
+    <string name="perm_docs_title">Documents folder</string>
+    <string name="perm_docs_reason">Pick a folder such as Downloads. LifeCache reads file names and modified times, not contents.</string>
+
+    <!-- Sources screen -->
+    <string name="sources_title">Sources</string>
+    <string name="mode_demo">Demo</string>
+    <string name="mode_real">My data</string>
+    <string name="load_demo">Load demo week</string>
+    <string name="clear_demo">Clear demo data</string>
+    <string name="syncing">Syncing your sources</string>
+    <string name="never">never</string>
+    <string name="just_now">just now</string>
+    <string name="source_stats">%1$d total, %2$d in the last 7 days, last sync %3$s</string>
+    <string name="source_include">Include this source</string>
+    <string name="import_coming">%1$s: coming in the next step</string>
+    <string name="import_location">Import location file</string>
+    <string name="import_chat">Import chat export</string>
+    <string name="import_sms">Read SMS</string>
+
+    <!-- Days -->
+    <string name="days_title">Days</string>
+    <string name="days_group">%1$s (%2$d)</string>
+    <string name="days_empty">No evidence for this day</string>
+    <string name="cd_day_chip">%1$s, %2$d signals</string>
+    <string name="days_time_source">Time from %1$s</string>
+    <string name="days_accuracy">Accuracy about %1$d m</string>
+    <string name="days_planned">Planned, not observed</string>
+    <string name="days_attachment">Attachment: %1$s</string>
+    <string name="days_candidate_conflict">%1$s says %2$s</string>
+    <string name="days_duplicate">Same content as %1$s, duplicate</string>
+
+    <!-- Timestamp sources -->
+    <string name="ts_exif_offset">EXIF</string>
+    <string name="ts_mediastore">media store</string>
+    <string name="ts_exif_no_offset">EXIF, no timezone</string>
+    <string name="ts_filename">file name</string>
+    <string name="ts_system">system event</string>
+    <string name="ts_file_time">file time</string>
+    <string name="ts_calendar">calendar</string>
+    <string name="ts_user">you</string>
+
+    <!-- Ask / Privacy placeholders -->
+    <string name="ask_title">What happened?</string>
+    <string name="ask_hint">What happened…?</string>
+    <string name="ask_placeholder_body">Asking questions arrives in a later version. Use Days to browse what was collected.</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_placeholder_body">LifeCache has no internet permission and keeps everything on this phone. The full privacy checklist arrives in a later version.</string>
+
+    <!-- Sync notification -->
+    <string name="sync_channel_name">Sync</string>
+    <string name="sync_notification_title">Reading your sources</string>
+</resources>

@@ -1,0 +1,184 @@
+package app.lifecache.ui.sources
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.lifecache.core.time.Clock
+import app.lifecache.data.db.IngestStateDao
+import app.lifecache.data.db.SignalDao
+import app.lifecache.data.repo.DemoLoader
+import app.lifecache.data.repo.SettingsRepository
+import app.lifecache.data.source.SourceRegistry
+import app.lifecache.domain.model.DataMode
+import app.lifecache.domain.model.SourceAvailability
+import app.lifecache.domain.model.SourceType
+import app.lifecache.domain.model.provenances
+import app.lifecache.ui.components.SourceStatus
+import app.lifecache.worker.IngestScheduler
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** What the card's main button does. */
+enum class SourceAction { NONE, GRANT, OPEN_SETTINGS, PICK_FOLDER, SYNC, COMING_NEXT_STEP }
+
+data class SourceCardState(
+    val type: SourceType,
+    val status: SourceStatus,
+    val total: Int,
+    val last7Days: Int,
+    val lastSyncMs: Long?,
+    val action: SourceAction,
+    val enabled: Boolean,
+    val permissions: List<String>,
+)
+
+data class SourcesUiState(
+    val mode: DataMode = DataMode.DEMO,
+    val cards: List<SourceCardState> = emptyList(),
+    val busy: Boolean = false,
+    val syncing: Boolean = false,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class SourcesViewModel @Inject constructor(
+    private val settings: SettingsRepository,
+    private val signalDao: SignalDao,
+    private val ingestStateDao: IngestStateDao,
+    private val registry: SourceRegistry,
+    private val demoLoader: DemoLoader,
+    private val scheduler: IngestScheduler,
+    private val clock: Clock,
+) : ViewModel() {
+
+    private val availability = MutableStateFlow<Map<SourceType, SourceAvailability>>(emptyMap())
+    private val busy = MutableStateFlow(false)
+
+    private data class Counts(
+        val total: Map<SourceType, Int>,
+        val recent: Map<SourceType, Int>,
+        val lastSync: Map<SourceType, Long>,
+    )
+
+    private val counts = settings.settings.map { it.dataMode }.distinctUntilChanged().flatMapLatest { mode ->
+        val provs = mode.provenances()
+        combine(
+            signalDao.countBySource(provs),
+            signalDao.countBySourceSince(provs, clock.nowMs() - WEEK_MS),
+            ingestStateDao.observe(provs),
+        ) { total, recent, states ->
+            Counts(
+                total.associate { it.sourceType to it.count },
+                recent.associate { it.sourceType to it.count },
+                states.groupBy { it.sourceType }.mapValues { e -> e.value.maxOf { it.lastSyncMs } },
+            )
+        }
+    }
+
+    val state: StateFlow<SourcesUiState> = combine(
+        settings.settings, counts, availability, busy, scheduler.syncing,
+    ) { s, c, avail, isBusy, syncing ->
+        SourcesUiState(
+            mode = s.dataMode,
+            busy = isBusy,
+            syncing = syncing,
+            cards = SourceType.entries.map { type ->
+                val adapter = registry[type]
+                val status = when {
+                    s.dataMode == DataMode.DEMO -> SourceStatus.DEMO
+                    adapter == null -> SourceStatus.NEEDS_IMPORT
+                    !s.isEnabled(type) -> SourceStatus.OFF
+                    else -> when (avail[type]) {
+                        SourceAvailability.GRANTED -> SourceStatus.ACTIVE
+                        SourceAvailability.DENIED -> SourceStatus.NEEDS_PERMISSION
+                        SourceAvailability.NEEDS_IMPORT -> SourceStatus.NEEDS_IMPORT
+                        SourceAvailability.UNSUPPORTED -> SourceStatus.UNSUPPORTED
+                        null -> SourceStatus.NEEDS_PERMISSION
+                    }
+                }
+                SourceCardState(
+                    type = type,
+                    status = status,
+                    total = c.total[type] ?: 0,
+                    last7Days = c.recent[type] ?: 0,
+                    lastSyncMs = c.lastSync[type],
+                    action = actionFor(s.dataMode, type, status),
+                    enabled = s.isEnabled(type),
+                    permissions = adapter?.requiredPermissions.orEmpty(),
+                )
+            },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SourcesUiState())
+
+    private fun actionFor(mode: DataMode, type: SourceType, status: SourceStatus): SourceAction = when {
+        mode == DataMode.DEMO -> SourceAction.NONE
+        registry[type] == null -> SourceAction.COMING_NEXT_STEP
+        status == SourceStatus.OFF -> SourceAction.NONE
+        type == SourceType.DOCUMENT && status != SourceStatus.ACTIVE -> SourceAction.PICK_FOLDER
+        type == SourceType.APP_ACTIVITY && status == SourceStatus.NEEDS_PERMISSION -> SourceAction.OPEN_SETTINGS
+        status == SourceStatus.NEEDS_PERMISSION -> SourceAction.GRANT
+        status == SourceStatus.ACTIVE -> SourceAction.SYNC
+        else -> SourceAction.NONE
+    }
+
+    /** Re-checks permissions; called when the screen resumes (the user may have changed them in settings). */
+    fun refreshAvailability() {
+        viewModelScope.launch {
+            availability.value = registry.real.mapValues { (_, source) ->
+                runCatching { source.availability() }.getOrDefault(SourceAvailability.UNSUPPORTED)
+            }
+        }
+    }
+
+    fun setMode(mode: DataMode) {
+        viewModelScope.launch { settings.setDataMode(mode) }
+    }
+
+    fun setSourceEnabled(type: SourceType, enabled: Boolean) {
+        viewModelScope.launch { settings.setSourceEnabled(type, enabled) }
+    }
+
+    fun loadDemo() = runBusy {
+        demoLoader.load()
+        settings.setDataMode(DataMode.DEMO)
+    }
+
+    fun clearDemo() = runBusy { demoLoader.clear() }
+
+    fun syncNow() = scheduler.syncNow()
+
+    fun addDocumentFolder(uri: String) {
+        viewModelScope.launch {
+            settings.addDocumentFolder(uri)
+            refreshAvailability()
+            scheduler.syncNow()
+        }
+    }
+
+    private fun runBusy(block: suspend () -> Unit) {
+        if (busy.value) return
+        busy.update { true }
+        viewModelScope.launch {
+            try {
+                block()
+            } finally {
+                busy.update { false }
+            }
+        }
+    }
+
+    companion object {
+        private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+        private const val STOP_TIMEOUT_MS = 5_000L
+    }
+}
