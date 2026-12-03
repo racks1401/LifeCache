@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background before Compose draws, matches the dark background token. -->
+    <color name="window_background">#FF0B0F14</color>
+</resources>
