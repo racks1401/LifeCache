@@ -1,16 +1,52 @@
+# Local machine and IDE state
+local.properties
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+.idea/
+.gradle/
+.kotlin/
 .DS_Store
-/build
-/captures
 .externalNativeBuild
 .cxx
-local.properties
-.kotlin
+
+# Build outputs
+build/
+/captures
+
+# Signing material
+*.jks
+*.keystore
+
+# Real personal data must never be committed: photos, screenshots, recordings,
+# chat exports, location history and databases pulled from a device.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.gif
+*.mp4
+*.m4a
+*.mp3
+*.3gp
+*.amr
+*.ogg
+*.opus
+*.wav
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.kml
+*.kmz
+*.gpx
+*.zip
+Records.json
+Timeline*.json
+Location History*/
+Takeout/
+WhatsApp Chat*.txt
+/personal/
+/exports/
+/data/
+# App resources (launcher icons) are not personal data.
+!app/src/*/res/**
