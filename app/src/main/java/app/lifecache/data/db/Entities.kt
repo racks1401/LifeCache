@@ -12,6 +12,7 @@ import app.lifecache.domain.model.EvidenceClass
 import app.lifecache.domain.model.Feedback
 import app.lifecache.domain.model.InferenceRule
 import app.lifecache.domain.model.LabelSource
+import app.lifecache.domain.model.NodeKind
 import app.lifecache.domain.model.Provenance
 import app.lifecache.domain.model.Resolution
 import app.lifecache.domain.model.SignalKind
@@ -76,7 +77,12 @@ data class EventEntity(
     val hidden: Boolean,
     val provenance: Provenance,
     val dayKey: String,
+    @ColumnInfo(defaultValue = "") val eventKey: String = "",
 )
+
+@Fts4(contentEntity = EventEntity::class)
+@Entity(tableName = "event_fts")
+data class EventFtsEntity(val label: String)
 
 @Entity(
     tableName = "event_signals",
@@ -117,14 +123,18 @@ data class ContradictionEntity(
 
 @Entity(
     tableName = "edges",
-    primaryKeys = ["fromId", "toId", "type"],
-    indices = [Index(value = ["toId"])],
+    primaryKeys = ["fromKind", "fromId", "toKind", "toId", "type"],
+    indices = [Index(value = ["toKind", "toId"])],
 )
 data class EdgeEntity(
     val fromId: Long,
     val toId: Long,
     val type: EdgeType,
     val weight: Double,
+    @ColumnInfo(defaultValue = "EVENT") val fromKind: NodeKind = NodeKind.EVENT,
+    @ColumnInfo(defaultValue = "EVENT") val toKind: NodeKind = NodeKind.EVENT,
+    @ColumnInfo(defaultValue = "") val dayKey: String = "",
+    @ColumnInfo(defaultValue = "REAL") val provenance: Provenance = Provenance.REAL,
 )
 
 @Entity(tableName = "feedback")
@@ -134,6 +144,9 @@ data class FeedbackEntity(
     val contradictionId: Long?,
     val action: Feedback,
     val createdAtMs: Long,
+    val targetKey: String? = null,
+    val value: String? = null,
+    @ColumnInfo(defaultValue = "REAL") val provenance: Provenance = Provenance.REAL,
 )
 
 @Entity(tableName = "ingest_state", primaryKeys = ["sourceType", "provenance"])

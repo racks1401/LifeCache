@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
 import app.lifecache.domain.model.Provenance
+import app.lifecache.domain.model.Resolution
 import app.lifecache.domain.model.SourceType
 import kotlinx.coroutines.flow.Flow
 
@@ -19,6 +20,8 @@ data class CachedText(val text: String?, val metaJson: String, val contentHash: 
 data class Bounds(val minMs: Long?, val maxMs: Long?)
 
 data class EventSourceRow(val eventId: Long, val sourceType: SourceType)
+
+data class EventSignalRow(val eventId: Long, val signalId: Long)
 
 @Dao
 interface SignalDao {
@@ -67,6 +70,21 @@ interface SignalDao {
             "WHERE signal_fts MATCH :query AND signals.provenance IN (:provenances)",
     )
     suspend fun search(query: String, provenances: List<Provenance>): List<SignalEntity>
+    @Query(
+        "SELECT DISTINCT es.eventId FROM signals JOIN signal_fts ON signals.id = signal_fts.rowid " +
+            "JOIN event_signals es ON es.signalId = signals.id JOIN events e ON e.id = es.eventId " +
+            "WHERE signal_fts MATCH :query AND e.provenance = :provenance AND e.dayKey IN (:dayKeys)",
+    )
+    suspend fun searchEventIds(query: String, provenance: Provenance, dayKeys: List<String>): List<Long>
+
+    @Query(
+        "SELECT s.* FROM signals s JOIN event_signals es ON es.signalId = s.id WHERE es.eventId = :eventId ORDER BY s.startMs, s.id",
+    )
+    fun signalsForEvent(eventId: Long): Flow<List<SignalEntity>>
+
+    @Query("SELECT * FROM signals WHERE id IN (:ids) ORDER BY startMs, id")
+    fun byIds(ids: List<Long>): Flow<List<SignalEntity>>
+
     @Query("DELETE FROM signals WHERE provenance = :provenance")
     suspend fun clearByProvenance(provenance: Provenance): Int
 
@@ -140,6 +158,43 @@ interface EventDao {
     @Query("DELETE FROM events WHERE dayKey = :dayKey AND provenance = :provenance")
     suspend fun deleteDay(dayKey: String, provenance: Provenance)
 
+    @Query("SELECT * FROM events WHERE dayKey IN (:dayKeys) AND provenance = :provenance ORDER BY startMs, id")
+    fun eventsForDays(dayKeys: List<String>, provenance: Provenance): Flow<List<EventEntity>>
+
+    @Query(
+        "SELECT DISTINCT es.eventId AS eventId, s.sourceType AS sourceType FROM event_signals es " +
+            "JOIN signals s ON s.id = es.signalId JOIN events e ON e.id = es.eventId " +
+            "WHERE e.dayKey IN (:dayKeys) AND e.provenance = :provenance",
+    )
+    fun sourcesForDays(dayKeys: List<String>, provenance: Provenance): Flow<List<EventSourceRow>>
+
+    @Query(
+        "SELECT events.id FROM events JOIN event_fts ON events.rowid = event_fts.rowid " +
+            "WHERE event_fts MATCH :query AND events.provenance = :provenance AND events.dayKey IN (:dayKeys)",
+    )
+    suspend fun searchLabels(query: String, provenance: Provenance, dayKeys: List<String>): List<Long>
+
+    @Query("SELECT * FROM events WHERE id = :id")
+    fun byId(id: Long): Flow<EventEntity?>
+
+    @Query("SELECT * FROM events WHERE id IN (:ids)")
+    fun byIds(ids: List<Long>): Flow<List<EventEntity>>
+
+    @Query("SELECT * FROM events WHERE id = :id")
+    suspend fun get(id: Long): EventEntity?
+
+    @Query("UPDATE events SET hidden = 1 WHERE eventKey = :key AND provenance = :provenance")
+    suspend fun hide(key: String, provenance: Provenance)
+
+    @Query(
+        "UPDATE events SET evidenceClass = 'DIRECT', userConfirmed = 1, confidence = :confidence " +
+            "WHERE eventKey = :key AND provenance = :provenance",
+    )
+    suspend fun confirm(key: String, provenance: Provenance, confidence: Double)
+
+    @Query("UPDATE events SET label = :label WHERE eventKey = :key AND provenance = :provenance")
+    suspend fun rename(key: String, provenance: Provenance, label: String)
+
     @Query("DELETE FROM event_signals WHERE eventId IN (SELECT id FROM events WHERE provenance = :provenance)")
     suspend fun unlinkByProvenance(provenance: Provenance)
 
@@ -157,6 +212,15 @@ interface ContradictionDao {
     @Query("SELECT * FROM contradictions WHERE dayKey = :dayKey AND provenance = :provenance ORDER BY id")
     fun forDay(dayKey: String, provenance: Provenance): Flow<List<ContradictionEntity>>
 
+    @Query("SELECT * FROM contradictions WHERE dayKey IN (:dayKeys) AND provenance = :provenance ORDER BY id")
+    fun forDays(dayKeys: List<String>, provenance: Provenance): Flow<List<ContradictionEntity>>
+
+    @Query("SELECT * FROM contradictions WHERE eventId = :eventId OR signalIdA IN (:signalIds) OR signalIdB IN (:signalIds) ORDER BY id")
+    fun touching(eventId: Long, signalIds: List<Long>): Flow<List<ContradictionEntity>>
+
+    @Query("UPDATE contradictions SET resolution = :resolution WHERE id = :id")
+    suspend fun resolve(id: Long, resolution: Resolution)
+
     @Query("DELETE FROM contradictions WHERE dayKey = :dayKey AND provenance = :provenance")
     suspend fun deleteDay(dayKey: String, provenance: Provenance)
 
@@ -169,13 +233,16 @@ interface EdgeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(edges: List<EdgeEntity>)
 
-    @Query(
-        "DELETE FROM edges WHERE fromId IN " +
-            "(SELECT id FROM events WHERE dayKey = :dayKey AND provenance = :provenance)",
-    )
+    @Query("DELETE FROM edges WHERE dayKey = :dayKey AND provenance = :provenance")
     suspend fun deleteFromDay(dayKey: String, provenance: Provenance)
 
-    @Query("DELETE FROM edges WHERE fromId IN (SELECT id FROM events WHERE provenance = :provenance)")
+    @Query("SELECT * FROM edges WHERE dayKey = :dayKey AND provenance = :provenance")
+    suspend fun fromDay(dayKey: String, provenance: Provenance): List<EdgeEntity>
+
+    @Query("SELECT * FROM edges WHERE fromKind = 'EVENT' AND fromId = :eventId")
+    fun from(eventId: Long): Flow<List<EdgeEntity>>
+
+    @Query("DELETE FROM edges WHERE provenance = :provenance")
     suspend fun deleteFromProvenance(provenance: Provenance)
 }
 
@@ -198,4 +265,10 @@ interface FeedbackDao {
 
     @Query("SELECT * FROM feedback ORDER BY createdAtMs")
     fun observeAll(): Flow<List<FeedbackEntity>>
+
+    @Query("SELECT * FROM feedback WHERE provenance = :provenance ORDER BY createdAtMs, id")
+    suspend fun all(provenance: Provenance): List<FeedbackEntity>
+
+    @Query("DELETE FROM feedback WHERE provenance = :provenance")
+    suspend fun clearByProvenance(provenance: Provenance)
 }

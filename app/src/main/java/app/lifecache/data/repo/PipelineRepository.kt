@@ -11,7 +11,12 @@ import app.lifecache.data.db.PipelineDayEntity
 import app.lifecache.data.db.PlaceEntity
 import app.lifecache.data.db.toDomain
 import app.lifecache.domain.model.DataMode
-import app.lifecache.domain.model.EdgeType
+import app.lifecache.data.db.FeedbackEntity
+import app.lifecache.domain.model.Feedback
+import app.lifecache.domain.model.FeedbackEntry
+import app.lifecache.domain.model.NodeKind
+import app.lifecache.domain.model.Resolution
+import app.lifecache.domain.pipeline.NodeRef
 import app.lifecache.domain.model.EventKind
 import app.lifecache.domain.model.PipelineConfig
 import app.lifecache.domain.model.Place
@@ -42,14 +47,17 @@ class PipelineRepository(
     private val _lastTrace = MutableStateFlow<Map<DataMode, PipelineTrace>>(emptyMap())
     val lastTrace: StateFlow<Map<DataMode, PipelineTrace>> = _lastTrace
 
-    suspend fun run(mode: DataMode): PipelineTrace = mutex.withLock {
+    suspend fun run(mode: DataMode, onStage: (String) -> Unit = {}): PipelineTrace = mutex.withLock {
         val range = rangeFor(mode) ?: return@withLock PipelineTrace().also { remember(mode, it) }
         val output = provenanceOf(mode)
         val padMs = config.dayPaddingDays * DAY_MS
         val signals = db.signalDao().signalsBetween(mode.provenances(), range.startMs - padMs, range.endMs + padMs).map { it.toDomain() }
         val places = db.placeDao().all(output).map { it.toDomain() }
         val hashes = db.pipelineDayDao().all(output).associate { it.dayKey to it.hash }
-        val result = runner.runForRange(range, PipelineInput(signals, places, hashes, output))
+        val feedback = db.feedbackDao().all(output).map {
+            FeedbackEntry(it.id, it.eventId, it.contradictionId, it.action, it.createdAtMs, it.targetKey, it.value)
+        }
+        val result = runner.runForRange(range, PipelineInput(signals, places, hashes, output, feedback), onStage)
         if (result.trace.didWork) {
             db.withTransaction {
                 if (result.replacesAutoPlaces) db.placeDao().deleteAuto(output)
@@ -62,12 +70,30 @@ class PipelineRepository(
 
     suspend fun renamePlace(id: Long, label: String) = db.placeDao().rename(id, label)
 
+    // Applied to the stored rows at once so the screen updates, then made durable by the next run.
+    suspend fun feedback(mode: DataMode, targetKey: String, action: Feedback, value: String? = null, contradictionId: Long? = null) {
+        val provenance = provenanceOf(mode)
+        db.withTransaction {
+            db.feedbackDao().insert(FeedbackEntity(eventId = null, contradictionId = contradictionId, action = action, createdAtMs = clock.nowMs(), targetKey = targetKey, value = value, provenance = provenance))
+            when (action) {
+                Feedback.CONFIRM -> db.eventDao().confirm(targetKey, provenance, config.confirmedConfidence)
+                Feedback.REJECT -> db.eventDao().hide(targetKey, provenance)
+                Feedback.RENAME -> if (!value.isNullOrBlank()) db.eventDao().rename(targetKey, provenance, value)
+                Feedback.TRUST_A -> contradictionId?.let { db.contradictionDao().resolve(it, Resolution.USER_TRUSTED_A) }
+                Feedback.TRUST_B -> contradictionId?.let { db.contradictionDao().resolve(it, Resolution.USER_TRUSTED_B) }
+                Feedback.KEEP_BOTH -> contradictionId?.let { db.contradictionDao().resolve(it, Resolution.USER_KEEP_BOTH) }
+            }
+        }
+        run(mode)
+    }
+
     suspend fun clear(provenance: Provenance) = db.withTransaction {
         db.edgeDao().deleteFromProvenance(provenance)
         db.eventDao().unlinkByProvenance(provenance)
         db.eventDao().clearByProvenance(provenance)
         db.contradictionDao().clearByProvenance(provenance)
         db.pipelineDayDao().clearByProvenance(provenance)
+        db.feedbackDao().clearByProvenance(provenance)
     }
 
     private fun remember(mode: DataMode, trace: PipelineTrace) {
@@ -112,15 +138,25 @@ class PipelineRepository(
                     EventEntity(
                         kind = e.kind, parentId = e.parentKey?.let(ids::get), startMs = e.startMs, endMs = e.endMs,
                         placeId = e.placeKey?.let(placeIds::get), label = e.label, evidenceClass = e.evidenceClass,
-                        confidence = e.confidence, ruleId = null, explanation = e.explanation, breakdownJson = e.breakdownJson,
-                        userConfirmed = false, hidden = false, provenance = provenance, dayKey = day.dayKey,
+                        confidence = e.confidence, ruleId = e.ruleId, explanation = e.explanation, breakdownJson = e.breakdownJson,
+                        userConfirmed = e.userConfirmed, hidden = e.hidden, provenance = provenance, dayKey = day.dayKey,
+                        eventKey = e.key,
                     ),
                 ),
             ).single()
         }
         db.eventDao().link(day.events.flatMap { e -> e.signalIds.map { EventSignalEntity(ids.getValue(e.key), it) } })
+        fun node(ref: NodeRef): Pair<NodeKind, Long>? = when (ref) {
+            is NodeRef.Event -> ids[ref.key]?.let { NodeKind.EVENT to it }
+            is NodeRef.Signal -> NodeKind.SIGNAL to ref.id
+            is NodeRef.Place -> placeIds[ref.key]?.let { NodeKind.PLACE to it }
+        }
         db.edgeDao().insertAll(
-            day.events.mapNotNull { e -> e.mentionsSignalId?.let { EdgeEntity(ids.getValue(e.key), it, EdgeType.MENTIONS, 1.0) } },
+            day.edges.mapNotNull { edge ->
+                val (fk, fid) = node(edge.from) ?: return@mapNotNull null
+                val (tk, tid) = node(edge.to) ?: return@mapNotNull null
+                EdgeEntity(fid, tid, edge.type, edge.weight, fk, tk, day.dayKey, provenance)
+            },
         )
         db.contradictionDao().insertAll(
             day.contradictions.map { c ->
