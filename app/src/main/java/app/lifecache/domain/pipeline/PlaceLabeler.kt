@@ -20,13 +20,15 @@ class PlaceLabeler(private val config: PipelineConfig, private val text: EventTe
         val placeOf = mutableMapOf<Stay, Int>()
         val unmatched = mutableListOf<Stay>()
         for (stay in stays.sortedBy { it.startMs }) {
-            val nearest = drafts.minByOrNull { dist(stay, it) }
-            if (nearest != null && dist(stay, nearest) <= eps) placeOf[stay] = nearest.key else unmatched += stay
+            val nearest = drafts.filter { dist(stay, it) <= maxOf(eps, it.radiusM) }.minByOrNull { dist(stay, it) }
+            if (nearest != null) placeOf[stay] = nearest.key else unmatched += stay
         }
         for (cluster in cluster(unmatched)) {
             val (lat, lon) = GeoMath.centroid(cluster.map { it.lat to it.lon })
             val key = drafts.size
-            drafts += PlaceDraft(key, null, "", lat, lon, eps, cluster.size, LabelSource.AUTO)
+            // Chained clusters reach past eps, so the radius covers every member and they match again next run.
+            val radius = maxOf(eps, cluster.maxOf { GeoMath.distanceM(it.lat, it.lon, lat, lon) })
+            drafts += PlaceDraft(key, null, "", lat, lon, radius, cluster.size, LabelSource.AUTO)
             cluster.forEach { placeOf[it] = key }
         }
         val visits = placeOf.entries.groupBy({ it.value }, { it.key })

@@ -45,7 +45,10 @@ class PipelineRunner(
         val timeConflicts = resolved.mapNotNull { it.conflict }
         val track = stage(STAGE_OUTLIER) { outliers.filter(outliers.buildTrack(aligned)) }
         val movement = stage(STAGE_CLUSTER) { detector.detect(track.kept, aligned.filter(OutlierFilter::isVisit)) }
-        val places = stage(STAGE_PLACES) { PlaceLabeler(config, text, zone).label(movement.stays, input.places) }
+        // A full rebuild starts automatic places fresh so old clusters cannot pile up.
+        val full = changed.size == days.size
+        val known = if (full) input.places.filter { it.labelSource == LabelSource.USER } else input.places
+        val places = stage(STAGE_PLACES) { PlaceLabeler(config, text, zone).label(movement.stays, known) }
         val contradictions = timeConflicts + track.contradictions
         val built = stage(STAGE_EVENTS) {
             changed.map { d -> d to builder.build(TimeRange.ofDay(d, zone), aligned, movement, places, contradictions) }
@@ -74,6 +77,7 @@ class PipelineRunner(
             days = built.map { (d, b) -> DayOutput(d.toString(), hashes.getValue(d), b.events, b.contradictions) },
             places = places.places,
             trace = trace,
+            replacesAutoPlaces = full,
         )
     }
 
@@ -106,7 +110,7 @@ class PipelineRunner(
     ).joinToString("|")
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val STAGE_HASH = "hash"
         const val STAGE_ALIGN = "align"
         const val STAGE_OUTLIER = "outliers"

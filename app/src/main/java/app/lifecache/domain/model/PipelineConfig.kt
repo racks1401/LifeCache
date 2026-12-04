@@ -49,6 +49,7 @@ data class PipelineConfig(
     val timezoneStepToleranceMin: Int = 2,
     val maxTimezoneShiftMin: Int = 14 * 60,
     val sameFileTimeToleranceSec: Int = 2,
+    val sameSessionToleranceSec: Int = 2,
     val timezoneConflictSeverity: Double = 0.3,
     val timeConflictSeverity: Double = 0.5,
     val outlierSeverity: Double = 0.2,

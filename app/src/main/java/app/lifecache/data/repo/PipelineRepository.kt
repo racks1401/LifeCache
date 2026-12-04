@@ -52,6 +52,7 @@ class PipelineRepository(
         val result = runner.runForRange(range, PipelineInput(signals, places, hashes, output))
         if (result.trace.didWork) {
             db.withTransaction {
+                if (result.replacesAutoPlaces) db.placeDao().deleteAuto(output)
                 val placeIds = savePlaces(result.places, output)
                 result.days.forEach { saveDay(it, output, placeIds) }
             }

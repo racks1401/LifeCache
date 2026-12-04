@@ -92,4 +92,5 @@ data class PipelineOutput(
     val days: List<DayOutput>,
     val places: List<PlaceDraft>,
     val trace: PipelineTrace,
+    val replacesAutoPlaces: Boolean = false,
 )

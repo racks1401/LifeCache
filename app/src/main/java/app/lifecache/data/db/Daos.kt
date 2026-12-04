@@ -102,6 +102,9 @@ interface PlaceDao {
     @Query("SELECT * FROM places WHERE provenance = :provenance ORDER BY id")
     suspend fun all(provenance: Provenance): List<PlaceEntity>
 
+    @Query("DELETE FROM places WHERE provenance = :provenance AND labelSource = 'AUTO'")
+    suspend fun deleteAuto(provenance: Provenance)
+
     @Query("UPDATE places SET label = :label, labelSource = 'USER' WHERE id = :id")
     suspend fun rename(id: Long, label: String)
 

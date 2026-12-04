@@ -29,6 +29,7 @@ class EventBuilder(
     private val burstMs = config.burstWindowSec * MS_PER_SEC
     private val padMs = config.episodeAttachPadMin * MS_PER_MIN
     private val mentionMs = config.mentionWindowHours * MS_PER_HOUR
+    private val sameSessionMs = config.sameSessionToleranceSec * MS_PER_SEC
 
     private data class Episode(val draft: DraftEvent, val isStay: Boolean)
 
@@ -100,10 +101,21 @@ class EventBuilder(
         )
     }
 
+    // Usage stats report the same session with starts a second apart on different syncs.
     private fun dedupe(signals: List<Signal>): Pair<List<Signal>, Map<Long, Int>> {
         val firstByHash = mutableMapOf<String, Signal>()
+        val lastSession = mutableMapOf<String, Signal>()
         val hidden = mutableMapOf<Long, Int>()
         val unique = signals.filter { s ->
+            if (s.sourceType == SourceType.APP_ACTIVITY) {
+                val key = Meta.read(s.metaJson)["package"] ?: s.title
+                val prev = lastSession[key]
+                if (prev != null && abs(s.startMs - prev.startMs) <= sameSessionMs) {
+                    hidden.merge(prev.id, 1, Int::plus)
+                    return@filter false
+                }
+                lastSession[key] = s
+            }
             val hash = s.contentHash ?: return@filter true
             val first = firstByHash[hash]
             if (first == null) {
