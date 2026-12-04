@@ -44,7 +44,31 @@ data class PipelineConfig(
     ),
     val highConfidenceMin: Double = 0.75,
     val mediumConfidenceMin: Double = 0.50,
+    val stayEdgeTrimFactor: Double = 0.5,
+    val timezoneStepMin: Int = 30,
+    val timezoneStepToleranceMin: Int = 2,
+    val maxTimezoneShiftMin: Int = 14 * 60,
+    val sameFileTimeToleranceSec: Int = 2,
+    val timezoneConflictSeverity: Double = 0.3,
+    val timeConflictSeverity: Double = 0.5,
+    val outlierSeverity: Double = 0.2,
+    val impossibleTravelMinSeverity: Double = 0.5,
+    val maxCorroborationBonuses: Int = 2,
+    val minConfidence: Double = 0.05,
+    val maxConfidence: Double = 0.99,
+    val accuracyQualityScaleM: Double = 200.0,
+    val minAccuracyQuality: Double = 0.2,
+    val mentionWindowHours: Int = 24,
+    val dayPaddingDays: Int = 1,
+    val placeMinVisits: Int = 2,
+    val homeMinNights: Int = 3,
+    val nightStartHour: Int = 23,
+    val nightEndHour: Int = 6,
+    val daytimeStartHour: Int = 8,
+    val daytimeEndHour: Int = 18,
 ) {
+    fun weight(type: SourceType): Double = sourceWeight[type] ?: 0.0
+
     fun quality(source: TimestampSource): Double = timestampQuality[source] ?: 0.0
 
     fun band(confidence: Double): ConfidenceBand = when {
