@@ -35,6 +35,7 @@
     <string name="action_open_settings">Open settings</string>
     <string name="action_pick_folder">Pick folder</string>
     <string name="action_sync">Sync</string>
+    <string name="action_ok">OK</string>
     <string name="onb_what_title">Your day, put back together</string>
     <string name="onb_what_body">Photos, screenshots, voice notes, calendar entries, documents and app use leave traces. LifeCache lines them up on one timeline so you can ask what happened.</string>
     <string name="onb_evidence_title">Evidence first, guesses labeled</string>
@@ -74,10 +75,78 @@
     <string name="just_now">just now</string>
     <string name="source_stats">%1$d total, %2$d in the last 7 days, last sync %3$s</string>
     <string name="source_include">Include this source</string>
-    <string name="import_coming">%1$s: coming in the next step</string>
     <string name="import_location">Import location file</string>
     <string name="import_chat">Import chat export</string>
-    <string name="import_sms">Read SMS</string>
+    <string name="ev_stay_at">Stay at %1$s</string>
+    <string name="ev_stay_unnamed">Stay at an unnamed place</string>
+    <string name="ev_trip_to">Trip to %1$s</string>
+    <string name="ev_trip">Trip</string>
+    <plurals name="ev_photos">
+        <item quantity="one">Photo captured</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="ev_screenshots">
+        <item quantity="one">Screenshot</item>
+        <item quantity="other">%1$d screenshots</item>
+    </plurals>
+    <string name="ev_audio_min_sec">Recorded audio (%1$d min %2$d s)</string>
+    <string name="ev_audio_sec">Recorded audio (%1$d s)</string>
+    <string name="ev_opened_app">Opened %1$s</string>
+    <plurals name="ev_messages">
+        <item quantity="one">Message in %2$s</item>
+        <item quantity="other">%1$d messages in %2$s</item>
+    </plurals>
+    <string name="ev_shared_document">Shared document %1$s in %2$s</string>
+    <string name="ev_document_saved">Document saved: %1$s</string>
+    <plurals name="ev_direct_explanation">
+        <item quantity="one">Based on %1$d record from %2$s</item>
+        <item quantity="other">Based on %1$d records from %2$s</item>
+    </plurals>
+    <string name="list_separator">, </string>
+    <string name="place_home">Home</string>
+    <string name="place_campus">Campus</string>
+    <string name="place_numbered">Place %1$d</string>
+    <string name="note_zone_shift">%1$s had no timezone; shifted by %2$s using %3$s</string>
+    <string name="note_time_conflict">%1$s differs by %2$d min; used %3$s</string>
+    <string name="note_outlier">Dropped a location point with accuracy %1$d m; it implied %2$d km/h</string>
+    <string name="note_outlier_fast">Dropped a location point with accuracy %1$d m; it implied an impossible jump</string>
+    <string name="note_impossible_travel">Two accurate points %1$d m apart within %2$d min (%3$d km/h)</string>
+    <string name="shift_hm">%1$s%2$dh%3$02d</string>
+    <string name="shift_h">%1$s%2$dh</string>
+    <string name="ts_and">%1$s and %2$s</string>
+    <plurals name="import_location_done">
+        <item quantity="one">Imported %1$d location record</item>
+        <item quantity="other">Imported %1$d location records</item>
+    </plurals>
+    <plurals name="import_chat_done">
+        <item quantity="one">Imported %1$d message from %2$s</item>
+        <item quantity="other">Imported %1$d messages from %2$s</item>
+    </plurals>
+    <string name="import_error_location">Could not read this file as a location history</string>
+    <string name="import_error_chat">Could not read this file as a chat export</string>
+    <string name="import_error_io">Could not open this file</string>
+    <string name="sms_thread">SMS</string>
+    <string name="sms_switch">Read SMS</string>
+    <string name="sms_reason">Off by default. When on, LifeCache reads message times from your SMS inbox and sent folder. Text is kept only as a short snippet, and only if snippets are on.</string>
+    <string name="pipeline_run">Run pipeline</string>
+    <string name="pipeline_running">Rebuilding the timeline</string>
+    <string name="pipeline_trace">Last run: %1$d days, %2$d rebuilt, %3$d unchanged, %4$d events, %5$d places, %6$d ms</string>
+    <string name="pipeline_never">The timeline has not been built yet</string>
+    <string name="days_view_events">Events</string>
+    <string name="days_view_raw">Raw signals</string>
+    <string name="days_no_events">No events built for this day yet. Signals are listed under Raw signals.</string>
+    <string name="days_confidence">%1$.2f</string>
+    <string name="cd_confidence_value">Confidence %1$.2f</string>
+    <plurals name="days_duplicates_hidden">
+        <item quantity="one">%1$d duplicate hidden</item>
+        <item quantity="other">%1$d duplicates hidden</item>
+    </plurals>
+    <string name="days_contradiction_badge">Conflict: %1$s</string>
+    <string name="ct_timestamp">time</string>
+    <string name="ct_outlier">location</string>
+    <string name="ct_travel">travel</string>
+    <string name="ct_plan">plan</string>
+    <string name="days_time_range">%1$s to %2$s</string>
     <string name="days_title">Days</string>
     <string name="days_group">%1$s (%2$d)</string>
     <string name="days_empty">No evidence for this day</string>
@@ -89,9 +158,10 @@
     <string name="days_candidate_conflict">%1$s says %2$s</string>
     <string name="days_duplicate">Same content as %1$s, duplicate</string>
     <string name="ts_exif_offset">EXIF</string>
-    <string name="ts_mediastore">media store</string>
+    <string name="ts_mediastore">MediaStore</string>
     <string name="ts_exif_no_offset">EXIF, no timezone</string>
     <string name="ts_filename">file name</string>
+    <string name="ts_exif_short">EXIF</string>
     <string name="ts_system">system event</string>
     <string name="ts_file_time">file time</string>
     <string name="ts_calendar">calendar</string>

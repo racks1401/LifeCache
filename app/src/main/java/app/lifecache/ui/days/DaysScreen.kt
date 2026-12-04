@@ -20,6 +20,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lifecache.R
+import app.lifecache.domain.model.ContradictionType
+import app.lifecache.domain.model.EventKind
 import app.lifecache.domain.model.Provenance
 import app.lifecache.domain.model.SourceType
 import app.lifecache.domain.model.TimestampSource
@@ -61,6 +67,8 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
 private val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
+private val ShortTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private const val MIN_RANGE_MS = 60_000L
 private const val MAX_DOTS = 5
 private const val SIGNALS_PER_DOT = 20
 private val DotSize = 5.dp
@@ -69,11 +77,16 @@ private val ThumbSize = 40.dp
 @Composable
 fun DaysScreen(viewModel: DaysViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DaysContent(state, viewModel::select)
+    DaysContent(state, viewModel::select, viewModel::setView)
 }
 
 @Composable
-fun DaysContent(state: DaysUiState, onSelect: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+fun DaysContent(
+    state: DaysUiState,
+    onSelect: (LocalDate) -> Unit,
+    onView: (DaysView) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val zone = ZoneId.of(state.zoneId)
     Column(modifier.fillMaxSize()) {
         Text(
@@ -82,9 +95,22 @@ fun DaysContent(state: DaysUiState, onSelect: (LocalDate) -> Unit, modifier: Mod
             modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.m),
         )
         DayStrip(state.days, state.selected, onSelect)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.s)) {
+            DaysView.entries.forEachIndexed { i, v ->
+                SegmentedButton(
+                    selected = state.view == v,
+                    onClick = { onView(v) },
+                    shape = SegmentedButtonDefaults.itemShape(i, DaysView.entries.size),
+                ) {
+                    Text(stringResource(if (v == DaysView.EVENTS) R.string.days_view_events else R.string.days_view_raw))
+                }
+            }
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-        if (state.groups.isEmpty()) {
+        if (state.groups.isEmpty() && state.events.isEmpty()) {
             EmptyDay()
+        } else if (state.view == DaysView.EVENTS) {
+            EventList(state.events, zone)
         } else {
             LazyColumn(
                 contentPadding = PaddingValues(Spacing.screen),
@@ -99,6 +125,85 @@ fun DaysContent(state: DaysUiState, onSelect: (LocalDate) -> Unit, modifier: Mod
             }
         }
     }
+}
+
+@Composable
+private fun EventList(events: List<EventRow>, zone: ZoneId) {
+    if (events.isEmpty()) {
+        Text(
+            stringResource(R.string.days_no_events),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(Spacing.screen),
+        )
+        return
+    }
+    LazyColumn(contentPadding = PaddingValues(Spacing.screen), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        items(events, key = { it.id }) { row ->
+            LCCard(Modifier.fillMaxWidth()) {
+                EventLine(row, zone, nested = false)
+                row.children.forEach { child ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = Spacing.xs))
+                    EventLine(child, zone, nested = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventLine(row: EventRow, zone: ZoneId, nested: Boolean) {
+    val fmt = { ms: Long -> Instant.ofEpochMilli(ms).atZone(zone).format(ShortTimeFormat) }
+    val time = if (row.endMs - row.startMs >= MIN_RANGE_MS) {
+        stringResource(R.string.days_time_range, fmt(row.startMs), fmt(row.endMs))
+    } else {
+        fmt(row.startMs)
+    }
+    val confidenceDescription = stringResource(R.string.cd_confidence_value, row.confidence)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = if (nested) Spacing.l else 0.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(time, style = TimeTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                row.label,
+                style = if (row.kind == EventKind.EPISODE) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+            )
+            if (!nested) row.place?.let { Detail(it) }
+            if (row.sources.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    row.sources.forEach { SourceIcon(it, size = 16.dp) }
+                }
+            }
+            if (row.duplicatesHidden > 0) {
+                Detail(pluralStringResource(R.plurals.days_duplicates_hidden, row.duplicatesHidden, row.duplicatesHidden))
+            }
+            row.conflicts.forEach { type ->
+                Text(
+                    stringResource(R.string.days_contradiction_badge, stringResource(conflictLabel(type))),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = LifeCacheTheme.colors.conflict,
+                    modifier = Modifier
+                        .border(Spacing.hairline, LifeCacheTheme.colors.conflict, MaterialTheme.shapes.small)
+                        .padding(horizontal = Spacing.s, vertical = 2.dp),
+                )
+            }
+        }
+        Text(
+            stringResource(R.string.days_confidence, row.confidence),
+            style = TimeTextStyle,
+            modifier = Modifier.semantics { contentDescription = confidenceDescription },
+        )
+    }
+}
+
+private fun conflictLabel(type: ContradictionType): Int = when (type) {
+    ContradictionType.TIMESTAMP_CONFLICT -> R.string.ct_timestamp
+    ContradictionType.LOCATION_OUTLIER -> R.string.ct_outlier
+    ContradictionType.IMPOSSIBLE_TRAVEL -> R.string.ct_travel
+    ContradictionType.PLAN_VS_OBSERVED -> R.string.ct_plan
 }
 
 @Composable

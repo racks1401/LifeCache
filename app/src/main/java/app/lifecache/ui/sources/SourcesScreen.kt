@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,8 @@ import app.lifecache.ui.components.LCCard
 import app.lifecache.ui.components.SourceIcon
 import app.lifecache.ui.components.StatusChip
 import app.lifecache.ui.components.label
+import app.lifecache.data.repo.ImportResult
+import app.lifecache.ui.theme.LifeCacheTheme
 import app.lifecache.ui.theme.Spacing
 
 @Composable
@@ -60,6 +63,17 @@ fun SourcesScreen(viewModel: SourcesViewModel = hiltViewModel()) {
         }
     }
 
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importLocation(uri)
+    }
+    val chatLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importChat(uri)
+    }
+    val smsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        viewModel.refreshAvailability()
+        viewModel.syncNow()
+    }
+
     SourcesContent(
         state = state,
         onMode = viewModel::setMode,
@@ -72,9 +86,18 @@ fun SourcesScreen(viewModel: SourcesViewModel = hiltViewModel()) {
                 SourceAction.OPEN_SETTINGS -> context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                 SourceAction.PICK_FOLDER -> folderLauncher.launch(null)
                 SourceAction.SYNC -> viewModel.syncNow()
-                SourceAction.NONE, SourceAction.COMING_NEXT_STEP -> Unit
+                SourceAction.IMPORT_LOCATION -> locationLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+                SourceAction.IMPORT_CHAT -> chatLauncher.launch(arrayOf("text/plain"))
+                SourceAction.NONE -> Unit
             }
         },
+        onSms = { on ->
+            viewModel.setSmsEnabled(on)
+            if (on) smsLauncher.launch(state.sms.permissions.toTypedArray())
+        },
+        onGrantSms = { smsLauncher.launch(state.sms.permissions.toTypedArray()) },
+        onRunPipeline = viewModel::runPipeline,
+        onDismissMessage = viewModel::dismissMessage,
     )
 }
 
@@ -86,6 +109,10 @@ fun SourcesContent(
     onClearDemo: () -> Unit,
     onToggle: (SourceType, Boolean) -> Unit,
     onAction: (SourceCardState) -> Unit,
+    onSms: (Boolean) -> Unit,
+    onGrantSms: () -> Unit,
+    onRunPipeline: () -> Unit,
+    onDismissMessage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -119,6 +146,10 @@ fun SourcesContent(
                 }
             }
         }
+        state.message?.let { msg ->
+            item { ImportMessage(msg, onDismissMessage) }
+        }
+        item { PipelineRow(state, onRunPipeline) }
         if (state.syncing) {
             item {
                 Text(stringResource(R.string.syncing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -126,6 +157,9 @@ fun SourcesContent(
         }
         items(state.cards, key = { it.type }) { card ->
             SourceCard(card, state.mode, onToggle, onAction)
+            if (card.type == SourceType.MESSAGE && state.mode == DataMode.REAL) {
+                SmsRow(state.sms, onSms, onGrantSms)
+            }
         }
     }
 }
@@ -156,7 +190,8 @@ private fun SourceCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.semantics { contentDescription = stats },
         )
-        if (mode == DataMode.REAL && card.action != SourceAction.COMING_NEXT_STEP) {
+        val importOnly = card.action == SourceAction.IMPORT_LOCATION || card.action == SourceAction.IMPORT_CHAT
+        if (mode == DataMode.REAL && !importOnly) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.source_include), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Switch(checked = card.enabled, onCheckedChange = { onToggle(card.type, it) })
@@ -168,31 +203,74 @@ private fun SourceCard(
 
 @Composable
 private fun ActionRow(card: SourceCardState, onAction: (SourceCardState) -> Unit) {
-    when (card.action) {
-        SourceAction.NONE -> Unit
-        SourceAction.COMING_NEXT_STEP -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            importLabels(card.type).forEach { label ->
-                OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch)) {
-                    Text(stringResource(R.string.import_coming, stringResource(label)))
-                }
-            }
+    val text = when (card.action) {
+        SourceAction.NONE -> return
+        SourceAction.GRANT -> R.string.action_grant
+        SourceAction.OPEN_SETTINGS -> R.string.action_open_settings
+        SourceAction.PICK_FOLDER -> R.string.action_pick_folder
+        SourceAction.SYNC -> R.string.action_sync
+        SourceAction.IMPORT_LOCATION -> R.string.import_location
+        SourceAction.IMPORT_CHAT -> R.string.import_chat
+    }
+    OutlinedButton(onClick = { onAction(card) }, modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch).padding(top = Spacing.xs)) {
+        Text(stringResource(text))
+    }
+}
+
+@Composable
+private fun SmsRow(sms: SmsState, onSms: (Boolean) -> Unit, onGrant: () -> Unit) {
+    LCCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.sms_switch), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Switch(checked = sms.enabled, onCheckedChange = onSms)
         }
-        else -> {
-            val text = when (card.action) {
-                SourceAction.GRANT -> R.string.action_grant
-                SourceAction.OPEN_SETTINGS -> R.string.action_open_settings
-                SourceAction.PICK_FOLDER -> R.string.action_pick_folder
-                else -> R.string.action_sync
-            }
-            OutlinedButton(onClick = { onAction(card) }, modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch).padding(top = Spacing.xs)) {
-                Text(stringResource(text))
+        Text(stringResource(R.string.sms_reason), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (sms.needsPermission) {
+            OutlinedButton(onClick = onGrant, modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch).padding(top = Spacing.xs)) {
+                Text(stringResource(R.string.action_grant))
             }
         }
     }
 }
 
-private fun importLabels(type: SourceType): List<Int> = when (type) {
-    SourceType.LOCATION -> listOf(R.string.import_location)
-    SourceType.MESSAGE -> listOf(R.string.import_chat, R.string.import_sms)
-    else -> emptyList()
+@Composable
+private fun PipelineRow(state: SourcesUiState, onRun: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        val t = state.trace
+        val summary = when {
+            state.pipelineRunning -> stringResource(R.string.pipeline_running)
+            t == null -> stringResource(R.string.pipeline_never)
+            else -> stringResource(
+                R.string.pipeline_trace, t.daysTotal, t.daysProcessed, t.daysSkipped, t.events, t.places, t.stageMs.values.sum(),
+            )
+        }
+        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = onRun, enabled = !state.pipelineRunning, modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch)) {
+            Text(stringResource(R.string.pipeline_run))
+        }
+    }
+}
+
+@Composable
+private fun ImportMessage(result: ImportResult, onDismiss: () -> Unit) {
+    val text = when (result) {
+        is ImportResult.Done -> if (result.thread != null) {
+            pluralStringResource(R.plurals.import_chat_done, result.read, result.read, result.thread)
+        } else {
+            pluralStringResource(R.plurals.import_location_done, result.read, result.read)
+        }
+        is ImportResult.WrongFormat -> stringResource(if (result.chat) R.string.import_error_chat else R.string.import_error_location)
+        ImportResult.CannotOpen -> stringResource(R.string.import_error_io)
+    }
+    val isError = result !is ImportResult.Done
+    LCCard(Modifier.fillMaxWidth()) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (isError) LifeCacheTheme.colors.conflict else MaterialTheme.colorScheme.onSurface,
+        )
+        OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Spacing.minTouch)) {
+            Text(stringResource(R.string.action_ok))
+        }
+    }
 }
