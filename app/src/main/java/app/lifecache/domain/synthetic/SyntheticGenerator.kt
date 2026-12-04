@@ -304,9 +304,23 @@ class SyntheticGenerator(
             if (date.dayOfWeek == DayOfWeek.MONDAY) voice(at(10, 15), VOICE_SHORT_MS)
         }
 
+        // Only weak records: a forwarded image and a download, both with file times alone.
         fun sparseDay() {
-            photo(at(13, 10), null)
-            message(at(19, 40), "Family", "Reached safely")
+            forwardedImage(at(13, 10))
+            document(at(19, 40), "Bus_ticket.pdf", "Download", "application/pdf")
+        }
+
+        fun forwardedImage(ms: Long) {
+            val name = "IMG-${fileStamp(ms).take(8)}-WA0003.jpg"
+            val ext = id(SourceType.PHOTO)
+            signals += RawSignal(
+                sourceType = SourceType.PHOTO, externalId = ext, kind = SignalKind.OBSERVED, startMs = ms,
+                zoneId = zone.id, timeSource = TimestampSource.FILE_MTIME,
+                timeCandidates = listOf(TimeCandidate(ms, TimestampSource.FILE_MTIME, "date_added")),
+                title = name, uri = "demo://photo/$ext",
+                metaJson = Meta.of("bucket" to "WhatsApp Images", "displayName" to name, "size" to PHOTO_SIZE),
+                provenance = Provenance.DEMO, contentHash = ContentHash.ofText(ext),
+            )
         }
 
         fun homeDay() {

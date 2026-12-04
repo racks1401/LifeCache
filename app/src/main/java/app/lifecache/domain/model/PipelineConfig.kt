@@ -76,6 +76,8 @@ data class PipelineConfig(
     val r2StepPer30Min: Double = 0.10,
     val r2Floor: Double = 0.30,
     val r2StepMin: Int = 30,
+    val r2MaxGapMin: Int = 6 * 60,
+    val r4MaxGapMin: Int = 14 * 60,
     val r3Confidence: Double = 0.60,
     val r3MinDistanceM: Double = 300.0,
     val r3SlackMin: Int = 10,

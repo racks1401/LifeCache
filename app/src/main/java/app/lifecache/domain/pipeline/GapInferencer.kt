@@ -114,7 +114,8 @@ class GapInferencer(
         val to = placeOf(gap.next, bLat, bLon, places)
         val basis = listOf(gap.prev.key, gap.next.key)
 
-        if (!pointsInside && dist < config.stayRadiusM) {
+        // A whole day with nothing recorded is not filled in, even between two stays at one place.
+        if (!pointsInside && dist < config.stayRadiusM && gap.minutes <= config.r2MaxGapMin) {
             val place = from ?: to
             val steps = floor(gap.minutes.toDouble() / config.r2StepMin)
             val raw = maxOf(config.r2Floor, config.r2Base - config.r2StepPer30Min * steps)
@@ -149,7 +150,7 @@ class GapInferencer(
             }
             return null
         }
-        if (from != null && to != null && isHome(from) && isHome(to) && spansNight(gap)) {
+        if (from != null && to != null && isHome(from) && isHome(to) && gap.minutes <= config.r4MaxGapMin && spansNight(gap)) {
             return inferred(
                 InferenceRule.R4_NIGHT_AT_HOME, gap.start, gap.end, day, config.r4Confidence, feedback, EventKind.EPISODE,
                 text.likelyHomeOvernight(), text.r4Saw(clock(gap.start), clock(gap.end)), null, from.key, basis, emptyList(),
