@@ -17,6 +17,7 @@ data class Event(
     val hidden: Boolean,
     val provenance: Provenance,
     val dayKey: String,
+    val key: String = "",
 )
 
 data class Place(
@@ -42,11 +43,15 @@ data class Contradiction(
     val detailJson: String,
 )
 
+enum class NodeKind { EVENT, SIGNAL, PLACE }
+
 data class Edge(
     val fromId: Long,
     val toId: Long,
     val type: EdgeType,
     val weight: Double,
+    val fromKind: NodeKind = NodeKind.EVENT,
+    val toKind: NodeKind = NodeKind.EVENT,
 )
 
 data class FeedbackEntry(
@@ -55,4 +60,7 @@ data class FeedbackEntry(
     val contradictionId: Long?,
     val action: Feedback,
     val createdAtMs: Long,
+    // Event or contradiction key that stays the same across pipeline runs.
+    val targetKey: String? = null,
+    val value: String? = null,
 )

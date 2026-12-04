@@ -2,7 +2,9 @@ package app.lifecache.domain.pipeline
 
 import app.lifecache.domain.model.PipelineConfig
 import app.lifecache.domain.model.Signal
+import app.lifecache.domain.model.InferenceRule
 import app.lifecache.domain.model.SourceType
+import app.lifecache.domain.model.TimestampSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -23,6 +25,10 @@ data class ScoreBreakdown(
     val penaltyFactor: Double,
     val confidence: Double,
     val hiddenDuplicates: Int = 0,
+    val rule: InferenceRule? = null,
+    val ruleTrust: Double? = null,
+    val cap: Double? = null,
+    val timeSource: TimestampSource? = null,
 )
 
 class ConfidenceScorer(private val config: PipelineConfig) {

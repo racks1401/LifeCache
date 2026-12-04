@@ -2,7 +2,10 @@ package app.lifecache.domain.pipeline
 
 import app.lifecache.domain.model.ContradictionType
 import app.lifecache.domain.model.EventKind
+import app.lifecache.domain.model.EdgeType
 import app.lifecache.domain.model.EvidenceClass
+import app.lifecache.domain.model.FeedbackEntry
+import app.lifecache.domain.model.InferenceRule
 import app.lifecache.domain.model.LabelSource
 import app.lifecache.domain.model.Place
 import app.lifecache.domain.model.Provenance
@@ -15,6 +18,7 @@ data class PipelineInput(
     val places: List<Place>,
     val previousHashes: Map<String, String>,
     val provenance: Provenance,
+    val feedback: List<FeedbackEntry> = emptyList(),
 )
 
 data class DraftContradiction(
@@ -27,7 +31,11 @@ data class DraftContradiction(
     val detailJson: String,
     val atMs: Long,
     val eventKey: String? = null,
-)
+) {
+    val key: String get() = contradictionKey(type.name, signalIdA, signalIdB)
+}
+
+fun contradictionKey(type: String, a: Long, b: Long?) = "c:$type:$a:${b ?: "-"}"
 
 data class DraftEvent(
     val key: String,
@@ -45,7 +53,34 @@ data class DraftEvent(
     val sourceTypes: Set<SourceType>,
     val hiddenDuplicates: Int = 0,
     val mentionsSignalId: Long? = null,
-)
+    val ruleId: InferenceRule? = null,
+    val hidden: Boolean = false,
+    val userConfirmed: Boolean = false,
+    val derivedFromKeys: List<String> = emptyList(),
+    val derivedFromSignals: List<Long> = emptyList(),
+    val startLat: Double? = null,
+    val startLon: Double? = null,
+    val endLat: Double? = null,
+    val endLon: Double? = null,
+) {
+    val isStay: Boolean get() = key.startsWith(STAY_PREFIX)
+    val isTopLevel: Boolean get() = parentKey == null
+
+    companion object {
+        const val STAY_PREFIX = "s:"
+        const val TRIP_PREFIX = "t:"
+        const val MOMENT_PREFIX = "m:"
+        const val INFERRED_PREFIX = "i:"
+    }
+}
+
+sealed interface NodeRef {
+    data class Event(val key: String) : NodeRef
+    data class Signal(val id: Long) : NodeRef
+    data class Place(val key: Int) : NodeRef
+}
+
+data class DraftEdge(val from: NodeRef, val to: NodeRef, val type: EdgeType, val weight: Double = 1.0)
 
 // key is stable inside one run; id is set for places already stored.
 data class PlaceDraft(
@@ -64,6 +99,7 @@ data class DayOutput(
     val hash: String,
     val events: List<DraftEvent>,
     val contradictions: List<DraftContradiction>,
+    val edges: List<DraftEdge> = emptyList(),
 )
 
 data class PipelineTrace(
@@ -83,6 +119,9 @@ data class PipelineTrace(
     val duplicatesHidden: Int = 0,
     val places: Int = 0,
     val events: Int = 0,
+    val inferred: Int = 0,
+    val contradictions: Int = 0,
+    val edges: Int = 0,
     val stageMs: Map<String, Long> = emptyMap(),
 ) {
     val didWork: Boolean get() = daysProcessed > 0

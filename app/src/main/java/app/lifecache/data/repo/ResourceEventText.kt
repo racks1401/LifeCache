@@ -4,7 +4,9 @@ import android.content.Context
 import app.lifecache.R
 import app.lifecache.domain.model.SourceType
 import app.lifecache.domain.model.TimestampSource
+import app.lifecache.domain.model.InferenceRule
 import app.lifecache.domain.pipeline.EventText
+import app.lifecache.domain.pipeline.TravelMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlin.math.abs
@@ -69,6 +71,60 @@ class ResourceEventText @Inject constructor(@ApplicationContext private val cont
 
     override fun impossibleTravel(distanceM: Int, minutes: Int, speedKmh: Int) =
         context.getString(R.string.note_impossible_travel, distanceM, minutes, speedKmh)
+
+    override fun planVsObserved(title: String, planned: String, observed: String, percent: Int) =
+        context.getString(R.string.note_plan_vs_observed, title, planned, observed, percent)
+
+    override fun unnamedPlace() = context.getString(R.string.place_unnamed)
+
+    override fun likelyActivity(title: String) = context.getString(R.string.inf_likely_activity, title)
+
+    override fun likelyStayed(place: String) = context.getString(R.string.inf_likely_stayed, place)
+
+    override fun likelyTravel(mode: TravelMode, toPlace: String?, minutes: Int): String {
+        val to = toPlace ?: context.getString(R.string.inf_next_place)
+        return context.getString(if (mode == TravelMode.WALK) R.string.inf_likely_walked else R.string.inf_likely_rode, to, minutes)
+    }
+
+    override fun likelyHomeOvernight() = context.getString(R.string.inf_likely_home_night)
+
+    override fun r1Saw(title: String, planned: String?, observed: String?, percent: Int, evidence: List<String>): List<String> {
+        val out = mutableListOf(
+            if (planned != null) context.getString(R.string.r1_saw_plan_at, title, planned) else context.getString(R.string.r1_saw_plan, title),
+            if (observed != null) context.getString(R.string.r1_saw_present_at, observed, percent) else context.getString(R.string.r1_saw_present, percent),
+        )
+        if (evidence.isNotEmpty()) {
+            out += context.getString(R.string.r1_saw_records, evidence.joinToString(context.getString(R.string.list_separator)))
+        }
+        out += context.getString(R.string.r1_saw_no_activity)
+        return out
+    }
+
+    override fun r2Saw(place: String, gapMin: Int) = listOf(
+        context.getString(R.string.r2_saw_same_place, place),
+        context.getString(R.string.r2_saw_no_points, gapMin),
+    )
+
+    override fun r3Saw(from: String?, to: String?, distanceM: Int, gapMin: Int, mode: TravelMode, expectedMin: Int) = listOf(
+        context.getString(R.string.r3_saw_places, from ?: unnamedPlace(), to ?: unnamedPlace(), distanceM),
+        context.getString(R.string.r3_saw_gap, gapMin),
+        context.getString(
+            R.string.r3_saw_expected,
+            context.getString(if (mode == TravelMode.WALK) R.string.mode_walk else if (mode == TravelMode.CYCLE) R.string.mode_cycle else R.string.mode_vehicle),
+            expectedMin,
+        ),
+    )
+
+    override fun r4Saw(gapStart: String, gapEnd: String) = listOf(context.getString(R.string.r4_saw, gapStart, gapEnd))
+
+    override fun confirmHint(rule: InferenceRule) = context.getString(
+        when (rule) {
+            InferenceRule.R1_PLANNED_AND_PRESENT -> R.string.confirm_r1
+            InferenceRule.R2_CONTINUITY_STAY -> R.string.confirm_r2
+            InferenceRule.R3_TRANSIT -> R.string.confirm_r3
+            InferenceRule.R4_NIGHT_AT_HOME -> R.string.confirm_r4
+        },
+    )
 
     private fun SourceType.labelRes(): Int = when (this) {
         SourceType.PHOTO -> R.string.source_photo

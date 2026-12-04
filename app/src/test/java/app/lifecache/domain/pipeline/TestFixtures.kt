@@ -1,6 +1,7 @@
 package app.lifecache.domain.pipeline
 
 import app.lifecache.core.time.FixedClock
+import app.lifecache.domain.model.InferenceRule
 import app.lifecache.domain.model.LabelSource
 import app.lifecache.domain.model.Place
 import app.lifecache.domain.model.Provenance
@@ -35,6 +36,21 @@ object PlainText : EventText {
     override fun timeConflict(diffMin: Int, used: TimestampSource, rejected: TimestampSource) = "Times differ by $diffMin min"
     override fun outlier(accuracyM: Int, speedKmh: Int) = "Dropped point, accuracy $accuracyM m"
     override fun impossibleTravel(distanceM: Int, minutes: Int, speedKmh: Int) = "$distanceM m in $minutes min"
+    override fun planVsObserved(title: String, planned: String, observed: String, percent: Int) =
+        "$title was planned at $planned, but you were at $observed for $percent% of it"
+    override fun unnamedPlace() = "an unnamed place"
+    override fun likelyActivity(title: String) = "Likely: $title"
+    override fun likelyStayed(place: String) = "Likely stayed at $place"
+    override fun likelyTravel(mode: TravelMode, toPlace: String?, minutes: Int) =
+        "Likely ${if (mode == TravelMode.WALK) "walked" else "rode"} to ${toPlace ?: "the next place"}, about $minutes min"
+    override fun likelyHomeOvernight() = "Likely at home overnight"
+    override fun r1Saw(title: String, planned: String?, observed: String?, percent: Int, evidence: List<String>) =
+        listOf("Calendar: $title at $planned", "You were at $observed for $percent%") + evidence
+    override fun r2Saw(place: String, gapMin: Int) = listOf("At $place before and after a $gapMin min gap")
+    override fun r3Saw(from: String?, to: String?, distanceM: Int, gapMin: Int, mode: TravelMode, expectedMin: Int) =
+        listOf("$from to $to, $distanceM m in $gapMin min")
+    override fun r4Saw(gapStart: String, gapEnd: String) = listOf("Home at $gapStart and $gapEnd")
+    override fun confirmHint(rule: InferenceRule) = "A photo, message or app activity during this time"
 }
 
 object Fixtures {

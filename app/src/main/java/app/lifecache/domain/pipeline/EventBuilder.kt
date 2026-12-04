@@ -47,10 +47,12 @@ class EventBuilder(
         val episodes = movement.stays.mapNotNull { stay ->
             val placeKey = places.placeOf[stay]
             episode("s:${stay.startMs}", stay.startMs, stay.endMs, day, stay.signals, placeKey, text.stayAt(placeKey?.let(labels::get)), open)
+                ?.copy(startLat = stay.lat, startLon = stay.lon, endLat = stay.lat, endLon = stay.lon)
                 ?.let { Episode(it, isStay = true) }
         } + movement.trips.mapNotNull { trip ->
             val toLabel = places.placeOf[trip.to]?.let(labels::get)
             episode("t:${trip.startMs}", trip.startMs, trip.endMs, day, trip.points.map { it.signal }, null, text.trip(toLabel), open)
+                ?.copy(startLat = trip.from.lat, startLon = trip.from.lon, endLat = trip.to.lat, endLon = trip.to.lon)
                 ?.let { Episode(it, isStay = false) }
         }
 
@@ -63,7 +65,7 @@ class EventBuilder(
 
         val all = (episodes.map { it.draft } + moments).sortedWith(compareBy({ it.startMs }, { it.kind }, { it.key }))
         val dayContradictions = contradictions.filter { it.atMs in day }.map { c ->
-            c.copy(eventKey = (moments + episodes.map { it.draft }).firstOrNull { c.signalIdA in it.signalIds }?.key)
+            c.copy(eventKey = c.eventKey ?: (moments + episodes.map { it.draft }).firstOrNull { c.signalIdA in it.signalIds }?.key)
         }
         return BuiltDay(
             events = all,
@@ -151,6 +153,7 @@ class EventBuilder(
 
     private fun moment(g: Group, episodes: List<Episode>, documents: List<Signal>, open: List<DraftContradiction>): DraftEvent {
         val first = g.signals.first()
+        val geo = g.signals.firstOrNull { it.lat != null && it.lon != null }
         val start = first.startMs
         val end = g.signals.maxOf { it.endMs ?: it.startMs }
         val parent = parentFor(start, episodes)
@@ -164,6 +167,7 @@ class EventBuilder(
             explanation = text.directExplanation(g.signals.size, g.signals.map { it.sourceType }.distinct()),
             breakdownJson = ConfidenceScorer.encode(breakdown), signalIds = g.signals.map { it.id },
             sourceTypes = g.signals.map { it.sourceType }.toSet(), hiddenDuplicates = g.hidden, mentionsSignalId = mention,
+            startLat = geo?.lat, startLon = geo?.lon, endLat = geo?.lat, endLon = geo?.lon,
         )
     }
 

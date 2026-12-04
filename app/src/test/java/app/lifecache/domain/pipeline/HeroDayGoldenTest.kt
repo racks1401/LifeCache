@@ -65,7 +65,15 @@ class HeroDayGoldenTest {
         assertEquals(1, shot.hiddenDuplicates)
         assertNull(library.parentKey)
         assertTrue("document confidence ${doc.confidence}", doc.confidence < 0.5)
-        assertTrue(day.events.all { it.evidenceClass == EvidenceClass.DIRECT })
+        val r1 = childAt(hall, "Likely: Project Presentation", at(hero, 10, 0))
+        assertEquals(EvidenceClass.INFERRED, r1.evidenceClass)
+        assertEquals(0.70, r1.confidence, 1e-9)
+        assertTrue(r1.endMs == at(hero, 10, 30))
+        val walk = topAt("Likely walked to Library, about 5 min", at(hero, 11, 52), at(hero, 12, 0))
+        assertEquals(EvidenceClass.INFERRED, walk.evidenceClass)
+        assertEquals(0.60, walk.confidence, 1e-9)
+        assertEquals(2, day.events.count { it.evidenceClass == EvidenceClass.INFERRED })
+        assertTrue(day.events.none { it.evidenceClass == EvidenceClass.INFERRED && it.startMs >= at(hero, 12, 1) && it.startMs < at(hero, 17, 0) })
         assertFalse("no trip after the canteen", top.any { it.label.startsWith("Trip") && it.startMs >= at(hero, 11, 50) })
         assertNotNull(photo.key)
     }
@@ -81,7 +89,10 @@ class HeroDayGoldenTest {
         assertTrue(day.contradictions.none { it.type == ContradictionType.IMPOSSIBLE_TRAVEL })
         val outlierId = outlier.single().signalIdA
         assertTrue(day.events.none { outlierId in it.signalIds })
-        assertEquals(2, day.contradictions.size)
+        val plan = day.contradictions.single { it.type == ContradictionType.PLAN_VS_OBSERVED }
+        assertEquals(Resolution.PENDING, plan.resolution)
+        assertEquals(0.6, plan.severity, 1e-9)
+        assertEquals(3, day.contradictions.size)
     }
 
     @Test fun momentsAreNestedAndOrdered() {
@@ -103,5 +114,18 @@ class HeroDayGoldenTest {
     @Test fun studyDayPhotosDoNotFormAStay() {
         val wed = output.days.single { it.dayKey == hero.minusDays(1).toString() }
         assertTrue(wed.events.none { it.label == "Stay at Library" })
+        val r2 = wed.events.single { it.label == "Likely stayed at Library" }
+        assertEquals(EvidenceClass.INFERRED, r2.evidenceClass)
+        assertEquals(0.45, r2.confidence, 1e-9)
+        assertTrue(near(at(hero.minusDays(1), 14, 0), r2.startMs) && near(at(hero.minusDays(1), 14, 50), r2.endMs))
+    }
+
+    @Test fun inferredNeverAboveCap() {
+        assertTrue(output.days.flatMap { it.events }.filter { it.evidenceClass == EvidenceClass.INFERRED }.all { it.confidence <= 0.70 })
+    }
+
+    @Test fun hallStayIsPenalisedByThePendingPlanConflict() {
+        val hall = top.single { it.label == "Stay at Seminar Hall" }
+        assertTrue(hall.confidence < 0.9)
     }
 }
