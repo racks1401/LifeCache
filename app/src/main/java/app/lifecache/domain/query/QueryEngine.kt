@@ -87,7 +87,8 @@ class QueryEngine(private val config: PipelineConfig) {
         val items = (tops + gaps).sortedWith(compareBy<TimelineItem>({ it.startMs }, { if (it is TimelineItem.NoEvidence) 1 else 0 }))
 
         val all = tops.flatMap { listOf(it) + it.children }
-        val moments = all.filter { it.event.kind == EventKind.MOMENT }
+        // Inferred episodes count as items too, so direct plus inferred adds up to the total.
+        val moments = all.filter { it.event.kind == EventKind.MOMENT || it.event.evidenceClass == EvidenceClass.INFERRED }
         val relevant = input.contradictions.filter { c -> c.eventId == null || c.eventId in ids }
         return ReconstructionResult(
             query = input.query,
@@ -101,8 +102,7 @@ class QueryEngine(private val config: PipelineConfig) {
             counts = ResultCounts(
                 moments = moments.size,
                 direct = moments.count { it.event.evidenceClass == EvidenceClass.DIRECT },
-                inferred = moments.count { it.event.evidenceClass == EvidenceClass.INFERRED } +
-                    tops.count { it.event.kind == EventKind.EPISODE && it.event.evidenceClass == EvidenceClass.INFERRED },
+                inferred = moments.count { it.event.evidenceClass == EvidenceClass.INFERRED },
                 conflicts = relevant.count { it.resolution == Resolution.PENDING },
                 duplicatesHidden = all.sumOf { it.duplicatesHidden },
             ),

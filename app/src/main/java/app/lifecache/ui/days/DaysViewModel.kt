@@ -3,18 +3,7 @@ package app.lifecache.ui.days
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.lifecache.core.time.Clock
-import app.lifecache.data.db.ContradictionDao
-import app.lifecache.data.db.ContradictionEntity
-import app.lifecache.data.db.EventDao
-import app.lifecache.data.db.EventEntity
-import app.lifecache.data.db.EventSourceRow
-import app.lifecache.data.db.PlaceDao
-import app.lifecache.data.db.PlaceEntity
 import app.lifecache.data.db.SignalDao
-import app.lifecache.data.repo.PipelineRepository
-import app.lifecache.domain.model.ContradictionType
-import app.lifecache.domain.model.EventKind
-import app.lifecache.domain.pipeline.ConfidenceScorer
 import app.lifecache.data.db.toDomain
 import app.lifecache.data.repo.SettingsRepository
 import app.lifecache.domain.model.PipelineConfig
@@ -50,27 +39,12 @@ data class SourceGroup(val type: SourceType, val rows: List<SignalRow>)
 
 enum class DaysView { EVENTS, RAW }
 
-data class EventRow(
-    val id: Long,
-    val kind: EventKind,
-    val startMs: Long,
-    val endMs: Long,
-    val label: String,
-    val place: String?,
-    val confidence: Double,
-    val sources: List<SourceType>,
-    val conflicts: List<ContradictionType>,
-    val duplicatesHidden: Int,
-    val children: List<EventRow> = emptyList(),
-)
-
 data class DaysUiState(
     val days: List<DayCell> = emptyList(),
     val selected: LocalDate? = null,
     val groups: List<SourceGroup> = emptyList(),
     val zoneId: String = "UTC",
     val view: DaysView = DaysView.EVENTS,
-    val events: List<EventRow> = emptyList(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -78,9 +52,6 @@ data class DaysUiState(
 class DaysViewModel @Inject constructor(
     settings: SettingsRepository,
     private val signalDao: SignalDao,
-    private val eventDao: EventDao,
-    private val contradictionDao: ContradictionDao,
-    private val placeDao: PlaceDao,
     private val clock: Clock,
     private val config: PipelineConfig,
 ) : ViewModel() {
@@ -108,19 +79,8 @@ class DaysViewModel @Inject constructor(
         signalDao.signalsInRange(provs, range.startMs, range.endMs).map { entities -> group(entities.map { it.toDomain() }) }
     }
 
-    private val events = combine(mode, selected) { m, d -> m to d }.flatMapLatest { (m, day) ->
-        val dayKey = day.toString()
-        val provenance = PipelineRepository.provenanceOf(m)
-        combine(
-            eventDao.eventsForDay(dayKey, listOf(provenance)),
-            eventDao.sourcesForDay(dayKey, provenance),
-            contradictionDao.forDay(dayKey, provenance),
-            placeDao.observe(listOf(provenance)),
-        ) { evs, sources, conflicts, places -> tree(evs, sources, conflicts, places) }
-    }
-
-    val state: StateFlow<DaysUiState> = combine(density, selected, groups, view, events) { days, sel, g, v, ev ->
-        DaysUiState(days, sel, g, zone.id, v, ev)
+    val state: StateFlow<DaysUiState> = combine(density, selected, groups, view) { days, sel, g, v ->
+        DaysUiState(days, sel, g, zone.id, v)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DaysUiState(selected = today, zoneId = zone.id))
 
     fun select(date: LocalDate) {
@@ -129,30 +89,6 @@ class DaysViewModel @Inject constructor(
 
     fun setView(v: DaysView) {
         view.value = v
-    }
-
-    private fun tree(
-        events: List<EventEntity>,
-        sources: List<EventSourceRow>,
-        conflicts: List<ContradictionEntity>,
-        places: List<PlaceEntity>,
-    ): List<EventRow> {
-        val sourcesBy = sources.groupBy({ it.eventId }, { it.sourceType })
-        val conflictsBy = conflicts.filter { it.eventId != null }.groupBy({ it.eventId!! }, { it.type })
-        val placeBy = places.associate { it.id to it.label }
-        fun row(e: EventEntity, children: List<EventRow> = emptyList()) = EventRow(
-            id = e.id, kind = e.kind, startMs = e.startMs, endMs = e.endMs, label = e.label,
-            place = e.placeId?.let(placeBy::get), confidence = e.confidence,
-            sources = sourcesBy[e.id].orEmpty().sortedBy { it.ordinal },
-            conflicts = conflictsBy[e.id].orEmpty(),
-            duplicatesHidden = ConfidenceScorer.decode(e.breakdownJson)?.hiddenDuplicates ?: 0,
-            children = children,
-        )
-        val visible = events.filterNot { it.hidden }
-        val childrenOf = visible.filter { it.parentId != null }.groupBy { it.parentId!! }
-        return visible.filter { it.parentId == null }
-            .map { e -> row(e, childrenOf[e.id].orEmpty().sortedBy { it.startMs }.map { row(it) }) }
-            .sortedWith(compareBy({ it.startMs }, { it.kind }))
     }
 
     private fun group(signals: List<Signal>): List<SourceGroup> {

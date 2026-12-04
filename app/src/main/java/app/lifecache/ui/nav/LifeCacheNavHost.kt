@@ -22,6 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.lifecache.ui.ask.AskScreen
+import app.lifecache.ui.reconstruction.ReconstructionScreen
 import app.lifecache.ui.days.DaysScreen
 import app.lifecache.ui.onboarding.OnboardingScreen
 import app.lifecache.ui.privacy.PrivacyScreen
@@ -80,7 +81,8 @@ fun LifeCacheNavHost(startWithOnboarding: Boolean) {
                     nav.navigate(AskRoute) { popUpTo<OnboardingRoute> { inclusive = true } }
                 })
             }
-            composable<AskRoute> { AskScreen() }
+            composable<AskRoute> { AskScreen(onAsk = { nav.navigate(ReconstructionRoute(it)) }) }
+            composable<ReconstructionRoute> { ReconstructionScreen(onBack = { nav.popBackStack() }) }
             composable<DaysRoute> { DaysScreen() }
             composable<SourcesRoute> { SourcesScreen() }
             composable<PrivacyRoute> { PrivacyScreen() }

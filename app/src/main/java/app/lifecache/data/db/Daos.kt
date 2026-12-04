@@ -177,6 +177,9 @@ interface EventDao {
     @Query("SELECT * FROM events WHERE id = :id")
     fun byId(id: Long): Flow<EventEntity?>
 
+    @Query("SELECT * FROM events WHERE eventKey = :key AND dayKey = :dayKey AND provenance = :provenance LIMIT 1")
+    fun byKey(key: String, dayKey: String, provenance: Provenance): Flow<EventEntity?>
+
     @Query("SELECT * FROM events WHERE id IN (:ids)")
     fun byIds(ids: List<Long>): Flow<List<EventEntity>>
 

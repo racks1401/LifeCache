@@ -22,10 +22,11 @@ import app.lifecache.ui.theme.Spacing
 fun LCCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    bordered: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    val border = BorderStroke(Spacing.hairline, MaterialTheme.colorScheme.outline)
+    val border = if (bordered) BorderStroke(Spacing.hairline, MaterialTheme.colorScheme.outline) else null
     val inner: @Composable ColumnScope.() -> Unit = {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s), content = content)
     }

@@ -26,6 +26,7 @@ data class Settings(
     val screenProtection: Boolean = false,
     val documentFolders: Set<String> = emptySet(),
     val smsEnabled: Boolean = false,
+    val recentQuestions: List<String> = emptyList(),
 ) {
     fun isEnabled(type: SourceType) = type !in disabledSources
 }
@@ -43,6 +44,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val screenProtection = booleanPreferencesKey("screen_protection")
         val folders = stringSetPreferencesKey("document_folders")
         val sms = booleanPreferencesKey("sms_enabled")
+        val recent = stringPreferencesKey("recent_questions")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
@@ -56,6 +58,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             screenProtection = p[Keys.screenProtection] ?: false,
             documentFolders = p[Keys.folders].orEmpty(),
             smsEnabled = p[Keys.sms] ?: false,
+            recentQuestions = p[Keys.recent]?.split(RECENT_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty(),
         )
     }
 
@@ -76,9 +79,20 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
 
     suspend fun setScreenProtection(on: Boolean) = context.dataStore.edit { it[Keys.screenProtection] = on }
 
+    suspend fun addRecentQuestion(text: String) = context.dataStore.edit { p ->
+        val current = p[Keys.recent]?.split(RECENT_SEPARATOR).orEmpty()
+        p[Keys.recent] = (listOf(text) + current.filter { !it.equals(text, ignoreCase = true) })
+            .filter { it.isNotBlank() }.take(MAX_RECENT).joinToString(RECENT_SEPARATOR)
+    }
+
     suspend fun setSmsEnabled(on: Boolean) = context.dataStore.edit { it[Keys.sms] = on }
 
     suspend fun addDocumentFolder(uri: String) = context.dataStore.edit { p ->
         p[Keys.folders] = p[Keys.folders].orEmpty() + uri
+    }
+
+    companion object {
+        private const val RECENT_SEPARATOR = "\n"
+        private const val MAX_RECENT = 5
     }
 }

@@ -130,6 +130,14 @@ class QueryParser(private val clock: Clock, locale: Locale = Locale.getDefault()
         return ParsedQuery(input.trim(), rangeOf(span), span, keywords, placeHint, assumptions)
     }
 
+    fun withSpan(query: ParsedQuery, span: QuerySpan): ParsedQuery =
+        query.copy(span = span, range = rangeOf(span), assumptions = emptyList())
+
+    fun forDay(date: LocalDate): ParsedQuery {
+        val span = QuerySpan(date, date)
+        return ParsedQuery("", rangeOf(span), span, emptyList(), null, emptyList())
+    }
+
     private fun rangeOf(s: QuerySpan): TimeRange {
         val start: LocalDateTime
         val end: LocalDateTime

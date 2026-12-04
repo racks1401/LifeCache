@@ -83,6 +83,12 @@ class ReconstructionRepository @Inject constructor(
             }
     }
 
+    // Rows are rebuilt on every run, so the sheet follows the stable key rather than the row id.
+    fun evidence(key: String, dayKey: String, mode: DataMode): Flow<EvidenceDetail?> =
+        db.eventDao().byKey(key, dayKey, PipelineRepository.provenanceOf(mode)).flatMapLatest { e ->
+            if (e == null) flowOf(null) else evidence(e.id)
+        }
+
     fun evidence(eventId: Long): Flow<EvidenceDetail?> = db.eventDao().byId(eventId).flatMapLatest { e ->
         if (e == null) return@flatMapLatest flowOf(null)
         val event = e.toDomain()

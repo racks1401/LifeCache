@@ -93,6 +93,7 @@ class ReconstructionGoldenTest {
         )
         assertEquals(1, r.counts.conflicts)
         assertEquals(2, r.counts.inferred)
+        assertEquals(r.counts.moments, r.counts.direct + r.counts.inferred)
         assertEquals(1, r.counts.duplicatesHidden)
         val focus = all(r).single { it.event.id == r.focusEventId }
         assertEquals("Stay at Seminar Hall", focus.event.label)
