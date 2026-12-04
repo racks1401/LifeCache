@@ -21,7 +21,7 @@ data class PipelineConfig(
     val stayRadiusM: Double = 150.0,
     val stayMinDurationMin: Int = 8,
     val stayMinPoints: Int = 3,
-    val stayMaxPointGapMin: Int = 20,
+    val stayMaxPointGapMin: Int = 35,
     val burstWindowSec: Int = 60,
     val episodeAttachPadMin: Int = 5,
     val maxSpeedKmh: Double = 150.0,
