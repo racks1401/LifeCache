@@ -100,7 +100,7 @@ data class PlaceEntity(
     val provenance: Provenance,
 )
 
-@Entity(tableName = "contradictions")
+@Entity(tableName = "contradictions", indices = [Index(value = ["dayKey", "provenance"])])
 data class ContradictionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val type: ContradictionType,
@@ -111,6 +111,8 @@ data class ContradictionEntity(
     val resolution: Resolution,
     val note: String,
     @ColumnInfo(name = "detail") val detailJson: String,
+    @ColumnInfo(defaultValue = "") val dayKey: String = "",
+    @ColumnInfo(defaultValue = "REAL") val provenance: Provenance = Provenance.REAL,
 )
 
 @Entity(
@@ -140,4 +142,12 @@ data class IngestStateEntity(
     val provenance: Provenance,
     val lastSyncMs: Long,
     val lastCount: Int,
+)
+
+@Entity(tableName = "pipeline_days", primaryKeys = ["dayKey", "provenance"])
+data class PipelineDayEntity(
+    val dayKey: String,
+    val provenance: Provenance,
+    val hash: String,
+    val runAtMs: Long,
 )

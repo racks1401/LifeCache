@@ -1,5 +1,6 @@
 package app.lifecache.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -15,9 +16,11 @@ import androidx.room.TypeConverters
         EdgeEntity::class,
         FeedbackEntity::class,
         IngestStateEntity::class,
+        PipelineDayEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class LifeCacheDatabase : RoomDatabase() {
@@ -28,6 +31,7 @@ abstract class LifeCacheDatabase : RoomDatabase() {
     abstract fun contradictionDao(): ContradictionDao
     abstract fun edgeDao(): EdgeDao
     abstract fun feedbackDao(): FeedbackDao
+    abstract fun pipelineDayDao(): PipelineDayDao
 
     companion object {
         const val NAME = "lifecache.db"

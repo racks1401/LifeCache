@@ -6,6 +6,7 @@ import app.lifecache.data.db.PlaceDao
 import app.lifecache.data.db.PlaceEntity
 import app.lifecache.data.db.SignalDao
 import app.lifecache.data.source.DemoSource
+import app.lifecache.domain.model.DataMode
 import app.lifecache.domain.model.LabelSource
 import app.lifecache.domain.model.Provenance
 import app.lifecache.domain.model.SourceType
@@ -21,6 +22,7 @@ class DemoLoader @Inject constructor(
     private val placeDao: PlaceDao,
     private val ingestStateDao: IngestStateDao,
     private val ingestor: Ingestor,
+    private val pipeline: PipelineRepository,
     private val clock: Clock,
 ) {
     suspend fun load(): List<IngestProgress> {
@@ -37,10 +39,12 @@ class DemoLoader @Inject constructor(
                 )
             },
         )
+        pipeline.run(DataMode.DEMO)
         return progress
     }
 
     suspend fun clear() {
+        pipeline.clear(Provenance.DEMO)
         signalDao.clearByProvenance(Provenance.DEMO)
         placeDao.clearByProvenance(Provenance.DEMO)
         ingestStateDao.clearByProvenance(Provenance.DEMO)

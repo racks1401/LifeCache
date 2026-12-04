@@ -12,7 +12,10 @@ import app.lifecache.data.db.IngestStateDao
 import app.lifecache.data.db.LifeCacheDatabase
 import app.lifecache.data.db.PlaceDao
 import app.lifecache.data.db.SignalDao
+import app.lifecache.data.db.PipelineDayDao
 import app.lifecache.data.repo.Ingestor
+import app.lifecache.data.repo.PipelineRepository
+import app.lifecache.data.repo.ResourceEventText
 import app.lifecache.domain.model.PipelineConfig
 import dagger.Module
 import dagger.Provides
@@ -41,6 +44,11 @@ object AppModule {
     @Provides fun contradictionDao(db: LifeCacheDatabase): ContradictionDao = db.contradictionDao()
     @Provides fun edgeDao(db: LifeCacheDatabase): EdgeDao = db.edgeDao()
     @Provides fun feedbackDao(db: LifeCacheDatabase): FeedbackDao = db.feedbackDao()
+    @Provides fun pipelineDayDao(db: LifeCacheDatabase): PipelineDayDao = db.pipelineDayDao()
+
+    @Provides @Singleton
+    fun pipelineRepository(db: LifeCacheDatabase, clock: Clock, config: PipelineConfig, text: ResourceEventText): PipelineRepository =
+        PipelineRepository(db, clock, config, text)
 
     @Provides @Singleton
     fun ingestor(signalDao: SignalDao, stateDao: IngestStateDao, clock: Clock): Ingestor =

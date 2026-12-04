@@ -25,6 +25,7 @@ data class Settings(
     val ocrEnabled: Boolean = true,
     val screenProtection: Boolean = false,
     val documentFolders: Set<String> = emptySet(),
+    val smsEnabled: Boolean = false,
 ) {
     fun isEnabled(type: SourceType) = type !in disabledSources
 }
@@ -41,6 +42,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val ocr = booleanPreferencesKey("ocr_enabled")
         val screenProtection = booleanPreferencesKey("screen_protection")
         val folders = stringSetPreferencesKey("document_folders")
+        val sms = booleanPreferencesKey("sms_enabled")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
@@ -53,6 +55,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             ocrEnabled = p[Keys.ocr] ?: true,
             screenProtection = p[Keys.screenProtection] ?: false,
             documentFolders = p[Keys.folders].orEmpty(),
+            smsEnabled = p[Keys.sms] ?: false,
         )
     }
 
@@ -72,6 +75,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setOcrEnabled(on: Boolean) = context.dataStore.edit { it[Keys.ocr] = on }
 
     suspend fun setScreenProtection(on: Boolean) = context.dataStore.edit { it[Keys.screenProtection] = on }
+
+    suspend fun setSmsEnabled(on: Boolean) = context.dataStore.edit { it[Keys.sms] = on }
 
     suspend fun addDocumentFolder(uri: String) = context.dataStore.edit { p ->
         p[Keys.folders] = p[Keys.folders].orEmpty() + uri

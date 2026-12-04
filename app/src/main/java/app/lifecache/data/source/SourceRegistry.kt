@@ -12,9 +12,10 @@ class SourceRegistry @Inject constructor(
     calendar: CalendarSource,
     document: DocumentSource,
     usage: UsageSource,
+    sms: SmsSource,
 ) {
     val real: Map<SourceType, SignalSource> =
-        listOf(photo, screenshot, audio, calendar, document, usage).associateBy { it.type }
+        listOf(photo, screenshot, audio, calendar, document, usage, sms).associateBy { it.type }
 
     operator fun get(type: SourceType): SignalSource? = real[type]
 }

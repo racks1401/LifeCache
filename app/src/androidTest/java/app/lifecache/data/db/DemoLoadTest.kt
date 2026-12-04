@@ -7,6 +7,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.lifecache.core.time.FixedClock
 import app.lifecache.data.repo.DemoLoader
 import app.lifecache.data.repo.Ingestor
+import app.lifecache.data.repo.PipelineRepository
+import app.lifecache.data.repo.ResourceEventText
+import app.lifecache.domain.model.PipelineConfig
 import app.lifecache.domain.model.Provenance
 import app.lifecache.domain.model.SignalKind
 import app.lifecache.domain.model.SourceType
@@ -32,7 +35,7 @@ class DemoLoadTest {
         db = Room.inMemoryDatabaseBuilder(context, LifeCacheDatabase::class.java).build()
         val zone = ZoneId.of("Asia/Kolkata")
         val clock = FixedClock(LocalDateTime.of(2026, 12, 3, 15, 0).atZone(zone).toInstant().toEpochMilli(), zone)
-        loader = DemoLoader(db.signalDao(), db.placeDao(), db.ingestStateDao(), Ingestor(db.signalDao(), db.ingestStateDao(), clock), clock)
+        loader = DemoLoader(db.signalDao(), db.placeDao(), db.ingestStateDao(), Ingestor(db.signalDao(), db.ingestStateDao(), clock), PipelineRepository(db, clock, PipelineConfig(), ResourceEventText(context)), clock)
     }
 
     @After fun tearDown() = db.close()

@@ -31,12 +31,21 @@ class IngestScheduler @Inject constructor(@ApplicationContext private val contex
         workManager.enqueueUniqueWork(ONE_TIME, ExistingWorkPolicy.KEEP, request)
     }
 
+    fun runPipeline() {
+        val request = OneTimeWorkRequestBuilder<PipelineWorker>().build()
+        workManager.enqueueUniqueWork(PIPELINE, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    }
+
+    val pipelineRunning: Flow<Boolean> = workManager.getWorkInfosForUniqueWorkFlow(PIPELINE)
+        .map { infos -> infos.any { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED } }
+
     val syncing: Flow<Boolean> = workManager.getWorkInfosForUniqueWorkFlow(ONE_TIME)
         .map { infos -> infos.any { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED } }
 
     companion object {
         private const val PERIODIC = "ingest-periodic"
         private const val ONE_TIME = "ingest-now"
+        private const val PIPELINE = "pipeline"
         private const val PERIOD_HOURS = 6L
     }
 }

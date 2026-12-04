@@ -28,6 +28,7 @@ class IngestWorker @AssistedInject constructor(
     private val ingestor: Ingestor,
     private val registry: SourceRegistry,
     private val settings: SettingsRepository,
+    private val scheduler: IngestScheduler,
     private val clock: Clock,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -39,6 +40,7 @@ class IngestWorker @AssistedInject constructor(
         val failed = results.count { it is IngestProgress.Failed }
         val summary = results.filterIsInstance<IngestProgress.Done>().joinToString { "${it.type}=${it.read}/${it.inserted}" }
         Logger.d("Ingest finished, read/inserted: $summary; $failed failed")
+        scheduler.runPipeline()
         return Result.success()
     }
 
