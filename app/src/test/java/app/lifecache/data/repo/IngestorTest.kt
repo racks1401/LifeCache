@@ -53,6 +53,9 @@ private class FakeSignalDao : SignalDao {
     override fun daySourceRows(provenances: List<Provenance>, startMs: Long, endMs: Long): Flow<List<DaySourceCount>> = flowOf(emptyList())
     override suspend fun signalsBetween(provenances: List<Provenance>, startMs: Long, endMs: Long): List<SignalEntity> = emptyList()
     override suspend fun bounds(provenances: List<Provenance>) = Bounds(null, null)
+    override suspend fun searchEventIds(query: String, provenance: Provenance, dayKeys: List<String>): List<Long> = emptyList()
+    override fun signalsForEvent(eventId: Long): Flow<List<SignalEntity>> = flowOf(emptyList())
+    override fun byIds(ids: List<Long>): Flow<List<SignalEntity>> = flowOf(emptyList())
     override suspend fun cachedText(provenance: Provenance, sourceType: SourceType, externalId: String): CachedText? = null
     override suspend fun search(query: String, provenances: List<Provenance>): List<SignalEntity> = emptyList()
     override suspend fun clearByProvenance(provenance: Provenance): Int {

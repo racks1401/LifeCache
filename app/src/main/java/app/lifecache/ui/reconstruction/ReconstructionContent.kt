@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -279,6 +280,7 @@ private fun EntryRow(entry: TimelineItem.Entry, focused: Boolean, zone: ZoneId, 
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun EventLine(entry: TimelineItem.Entry, zone: ZoneId, onSelect: (Event) -> Unit, primary: Boolean) {
     val e = entry.event
@@ -296,7 +298,7 @@ private fun EventLine(entry: TimelineItem.Entry, zone: ZoneId, onSelect: (Event)
     ) {
         Text(time, style = TimeTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(e.label, style = if (primary && e.kind == EventKind.EPISODE) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             EvidenceChip(e.evidenceClass)
             ConfidencePill(e.confidence, e.evidenceClass)
         }

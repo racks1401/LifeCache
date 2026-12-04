@@ -15,6 +15,9 @@ import app.lifecache.domain.model.LabelSource
 import app.lifecache.domain.model.PipelineConfig
 import app.lifecache.domain.model.Provenance
 import app.lifecache.domain.model.Resolution
+import app.lifecache.domain.model.Feedback
+import app.lifecache.domain.model.InferenceRule
+import app.lifecache.domain.pipeline.contradictionKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -54,8 +57,13 @@ class PipelineRepositoryTest {
         val hall = events.single { it.label == "Stay at Seminar Hall" }
         assertTrue(events.filter { it.parentId == hall.id }.size >= 6)
         val conflicts = db.contradictionDao().forDay(hero, Provenance.DEMO).first()
-        assertEquals(setOf(ContradictionType.TIMESTAMP_CONFLICT, ContradictionType.LOCATION_OUTLIER), conflicts.map { it.type }.toSet())
-        assertTrue(conflicts.all { it.resolution == Resolution.AUTO })
+        assertEquals(
+            setOf(ContradictionType.TIMESTAMP_CONFLICT, ContradictionType.LOCATION_OUTLIER, ContradictionType.PLAN_VS_OBSERVED),
+            conflicts.map { it.type }.toSet(),
+        )
+        assertEquals(Resolution.PENDING, conflicts.single { it.type == ContradictionType.PLAN_VS_OBSERVED }.resolution)
+        assertTrue(labels.toString(), "Likely: Project Presentation" in labels)
+        assertTrue(db.edgeDao().fromDay(hero, Provenance.DEMO).isNotEmpty())
         assertTrue(conflicts.single { it.type == ContradictionType.TIMESTAMP_CONFLICT }.note.contains("+5h30"))
         assertTrue(db.eventDao().sourcesForDay(hero, Provenance.DEMO).first().isNotEmpty())
     }
@@ -84,6 +92,21 @@ class PipelineRepositoryTest {
         pipeline.run(DataMode.DEMO)
         assertEquals(signals, db.signalDao().countByProvenance(Provenance.DEMO))
         assertEquals(before, db.eventDao().eventsForDay(hero, listOf(Provenance.DEMO)).first().size)
-        assertEquals(2, db.contradictionDao().forDay(hero, Provenance.DEMO).first().size)
+        assertEquals(3, db.contradictionDao().forDay(hero, Provenance.DEMO).first().size)
+    }
+
+    @Test fun feedbackSurvivesRerunsAndFullRebuilds() = runTest {
+        loader.load()
+        val plan = db.contradictionDao().forDay(hero, Provenance.DEMO).first().single { it.type == ContradictionType.PLAN_VS_OBSERVED }
+        val key = contradictionKey(plan.type.name, plan.signalIdA, plan.signalIdB)
+        pipeline.feedback(DataMode.DEMO, key, Feedback.TRUST_B, contradictionId = plan.id)
+        val walk = db.eventDao().eventsForDay(hero, listOf(Provenance.DEMO)).first().single { it.ruleId == InferenceRule.R3_TRANSIT }
+        pipeline.feedback(DataMode.DEMO, walk.eventKey, Feedback.REJECT)
+        db.pipelineDayDao().clearByProvenance(Provenance.DEMO)
+        assertTrue(pipeline.run(DataMode.DEMO).didWork)
+        val after = db.contradictionDao().forDay(hero, Provenance.DEMO).first().single { it.type == ContradictionType.PLAN_VS_OBSERVED }
+        assertEquals(Resolution.USER_TRUSTED_B, after.resolution)
+        val events = db.eventDao().eventsForDay(hero, listOf(Provenance.DEMO)).first()
+        assertTrue(events.single { it.eventKey == walk.eventKey }.hidden)
     }
 }

@@ -134,18 +134,10 @@
     <string name="pipeline_never">The timeline has not been built yet</string>
     <string name="days_view_events">Events</string>
     <string name="days_view_raw">Raw signals</string>
-    <string name="days_no_events">No events built for this day yet. Signals are listed under Raw signals.</string>
-    <string name="days_confidence">%1$.2f</string>
-    <string name="cd_confidence_value">Confidence %1$.2f</string>
     <plurals name="days_duplicates_hidden">
         <item quantity="one">%1$d duplicate hidden</item>
         <item quantity="other">%1$d duplicates hidden</item>
     </plurals>
-    <string name="days_contradiction_badge">Conflict: %1$s</string>
-    <string name="ct_timestamp">time</string>
-    <string name="ct_outlier">location</string>
-    <string name="ct_travel">travel</string>
-    <string name="ct_plan">plan</string>
     <string name="days_time_range">%1$s to %2$s</string>
     <string name="note_plan_vs_observed">%1$s was planned at %2$s, but you were at %3$s for %4$d%% of that time</string>
     <string name="place_unnamed">an unnamed place</string>
@@ -256,7 +248,10 @@
     <string name="why_rule">Rule base %1$.2f × rule trust %2$.2f, capped at %3$.2f</string>
     <string name="why_confirmed">You confirmed this, so it counts as direct at %1$.2f</string>
     <string name="why_total">Confidence %1$.2f</string>
-    <string name="why_more">%1$d more records of the same kinds</string>
+    <plurals name="why_more">
+        <item quantity="one">%1$d more record of the same kinds</item>
+        <item quantity="other">%1$d more records of the same kinds</item>
+    </plurals>
     <string name="claim_a">Claim A</string>
     <string name="claim_b">Claim B</string>
     <string name="claim_time">%1$s, time from %2$s</string>

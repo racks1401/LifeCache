@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lifecache.R
@@ -124,7 +125,7 @@ private fun WhySection(d: EvidenceDetail) {
                 Text(stringResource(R.string.why_row, stringResource(c.source.label), c.weight, c.quality, c.contribution), style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (rows.size > MAX_WHY_ROWS) Small(stringResource(R.string.why_more, rows.size - MAX_WHY_ROWS))
+        if (rows.size > MAX_WHY_ROWS) Small(pluralStringResource(R.plurals.why_more, rows.size - MAX_WHY_ROWS, rows.size - MAX_WHY_ROWS))
         if (b.rule != null && b.ruleTrust != null && b.cap != null) Small(stringResource(R.string.why_rule, b.base, b.ruleTrust, b.cap))
         if (b.corroborationBonus > 0) Small(stringResource(R.string.why_bonus, b.corroborationBonus))
         if (b.penaltyFactor < 1.0) Small(stringResource(R.string.why_penalty, b.penaltyFactor))
@@ -156,7 +157,7 @@ private fun EvidenceSection(signals: List<Signal>, zone: ZoneId) {
     SectionHeader(stringResource(R.string.sheet_evidence))
     val (points, others) = signals.partition { it.sourceType == SourceType.LOCATION }
     (others + points.take(2)).take(MAX_SIGNAL_CARDS).forEach { SignalCard(it, zone) }
-    if (points.size > 2) Small(stringResource(R.string.why_more, points.size - 2))
+    if (points.size > 2) Small(pluralStringResource(R.plurals.why_more, points.size - 2, points.size - 2))
 }
 
 @Composable
