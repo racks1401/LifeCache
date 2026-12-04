@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,7 +54,8 @@ import app.lifecache.domain.model.EvidenceClass
 import app.lifecache.ui.theme.LifeCacheTheme
 import app.lifecache.ui.theme.Spacing
 
-private val GraphHeight = 420.dp
+private val GraphHeight = 380.dp
+private const val START_ZOOM = 0.65f
 private const val MIN_ZOOM = 0.35f
 private const val MAX_ZOOM = 3f
 private const val EPISODE_W = 150f
@@ -70,7 +73,7 @@ private fun GraphNode.sizeUnits(): Size = when (type) {
 }
 
 @Composable
-fun GraphView(graph: Graph?, onSelect: (Event) -> Unit, modifier: Modifier = Modifier) {
+fun GraphView(graph: Graph?, focusEventId: Long?, onSelect: (Event) -> Unit, modifier: Modifier = Modifier) {
     if (graph == null || graph.nodes.isEmpty()) {
         Text(
             stringResource(if (graph == null) R.string.graph_loading else R.string.graph_empty),
@@ -86,8 +89,10 @@ fun GraphView(graph: Graph?, onSelect: (Event) -> Unit, modifier: Modifier = Mod
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = textColor, textAlign = TextAlign.Center)
     val inferredTag = stringResource(R.string.evidence_inferred)
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    var zoom by remember { mutableFloatStateOf(1f) }
+    var zoom by remember { mutableFloatStateOf(START_ZOOM) }
     var pan by remember { mutableStateOf(Offset.Zero) }
+    var framedWidth by remember(focusEventId) { mutableStateOf(0) }
+    val screenDensity = LocalDensity.current.density
     val description = stringResource(R.string.cd_graph, graph.nodes.size, graph.edges.size)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -98,6 +103,13 @@ fun GraphView(graph: Graph?, onSelect: (Event) -> Unit, modifier: Modifier = Mod
                 .border(Spacing.hairline, neutral, MaterialTheme.shapes.medium)
                 .clipToBounds()
                 .semantics { contentDescription = description }
+                // Opens on the best match, or on the start of the period.
+                .onSizeChanged { size ->
+                    if (framedWidth == size.width) return@onSizeChanged
+                    framedWidth = size.width
+                    val focus = graph.nodes.firstOrNull { it.event?.id == focusEventId } ?: return@onSizeChanged
+                    pan = Offset(minOf(0f, size.width / 2f - focus.x * zoom * screenDensity), 0f)
+                }
                 .pointerInput(graph) {
                     detectTransformGestures { centroid, drag, factor, _ ->
                         val next = (zoom * factor).coerceIn(MIN_ZOOM, MAX_ZOOM)

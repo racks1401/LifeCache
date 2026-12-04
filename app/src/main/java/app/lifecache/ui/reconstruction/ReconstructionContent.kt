@@ -139,7 +139,7 @@ fun ReconstructionContent(
             }
         }
         if (state.view == ResultView.GRAPH) {
-            item(key = "graph") { GraphView(state.graph, onSelect) }
+            item(key = "graph") { GraphView(state.graph, result?.focusEventId, onSelect) }
         } else if (result != null) {
             items(result.items, key = { keyOf(it) }) { item ->
                 when (item) {

@@ -69,7 +69,7 @@ object GraphLayout {
         var lastPlaceX = -COLUMN
         for ((placeId, xs) in placeX) {
             val label = input.placeLabels[placeId] ?: continue
-            val x = maxOf(xs.average().toFloat(), lastPlaceX + COLUMN * 0.8f)
+            val x = maxOf(xs.first(), lastPlaceX + COLUMN * 0.8f)
             lastPlaceX = x
             nodes += GraphNode(NodeId(NodeKind.PLACE, placeId), GraphNodeType.PLACE, label, null, x, PLACE_Y)
         }
