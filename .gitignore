@@ -51,3 +51,5 @@ WhatsApp Chat*.txt
 /data/
 # App resources (launcher icons) are not personal data.
 !app/src/*/res/**
+
+/release/
