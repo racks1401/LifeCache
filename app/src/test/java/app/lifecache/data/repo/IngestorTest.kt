@@ -55,6 +55,7 @@ private class FakeSignalDao : SignalDao {
     override suspend fun bounds(provenances: List<Provenance>) = Bounds(null, null)
     override suspend fun searchEventIds(query: String, provenance: Provenance, dayKeys: List<String>): List<Long> = emptyList()
     override fun signalsForEvent(eventId: Long): Flow<List<SignalEntity>> = flowOf(emptyList())
+    override suspend fun documentsAmong(ids: List<Long>) = emptyList<app.lifecache.data.db.DocumentTitle>()
     override fun byIds(ids: List<Long>): Flow<List<SignalEntity>> = flowOf(emptyList())
     override suspend fun cachedText(provenance: Provenance, sourceType: SourceType, externalId: String): CachedText? = null
     override suspend fun search(query: String, provenances: List<Provenance>): List<SignalEntity> = emptyList()

@@ -3,7 +3,16 @@ package app.lifecache.ui.reconstruction
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.net.Uri
+import app.lifecache.core.logging.Logger
+import app.lifecache.data.export.PdfExporter
+import app.lifecache.data.export.PdfReport
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import app.lifecache.core.time.Clock
+import app.lifecache.domain.graph.Graph
+import kotlinx.coroutines.CancellationException
 import app.lifecache.data.repo.ConflictDetail
 import app.lifecache.data.repo.EvidenceDetail
 import app.lifecache.data.repo.ReconstructionRepository
@@ -41,6 +50,8 @@ data class ReconstructionUiState(
     val view: ResultView = ResultView.TIMELINE,
     val selected: Pair<String, String>? = null,
     val evidence: EvidenceDetail? = null,
+    val graph: Graph? = null,
+    val failed: Boolean = false,
     val zoneId: String = "UTC",
 )
 
@@ -51,7 +62,11 @@ class ReconstructionViewModel @Inject constructor(
     private val repo: ReconstructionRepository,
     settings: SettingsRepository,
     private val clock: Clock,
+    private val exporter: PdfExporter,
 ) : ViewModel() {
+    private val exports = Channel<Uri?>(Channel.BUFFERED)
+    val exported: Flow<Uri?> = exports.receiveAsFlow()
+
     private val query = MutableStateFlow<ParsedQuery?>(null)
     private val refreshing = MutableStateFlow(false)
     private val view = MutableStateFlow(ResultView.TIMELINE)
@@ -61,6 +76,13 @@ class ReconstructionViewModel @Inject constructor(
     private val result = query.flatMapLatest { q ->
         if (q == null) flowOf(null) else mode.flatMapLatest { m -> repo.observe(q, m) }
     }
+    private val failed = MutableStateFlow(false)
+
+    // The graph is only built while its tab is open.
+    private val graph = combine(query, view) { q, v -> q.takeIf { v == ResultView.GRAPH } }.flatMapLatest { q ->
+        if (q == null) flowOf(null) else mode.flatMapLatest { m -> repo.graph(q, m) }
+    }
+
     private val evidence = combine(selected, mode) { s, m -> s to m }.flatMapLatest { (s, m) ->
         if (s == null) flowOf(null) else repo.evidence(s.first, s.second, m)
     }
@@ -71,8 +93,10 @@ class ReconstructionViewModel @Inject constructor(
         combine(query, refreshing, view, selected) { q, r, v, s -> Ui(q, r, v, s) },
         result,
         evidence,
-    ) { ui, r, e ->
-        ReconstructionUiState(ui.q, r?.takeIf { it.query == ui.q }, ui.busy, ui.v, ui.sel, e?.takeIf { ui.sel != null && it.event.key == ui.sel.first }, clock.zone().id)
+        graph,
+        failed,
+    ) { ui, r, e, g, f ->
+        ReconstructionUiState(ui.q, r?.takeIf { it.query == ui.q }, ui.busy, ui.v, ui.sel, e?.takeIf { ui.sel != null && it.event.key == ui.sel.first }, g, f, clock.zone().id)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ReconstructionUiState(zoneId = clock.zone().id))
 
     init {
@@ -132,11 +156,33 @@ class ReconstructionViewModel @Inject constructor(
         viewModelScope.launch { repo.feedback(mode.first(), key, action, contradictionId = contradictionId) }
     }
 
+    fun retry() = refresh()
+
+    fun export(report: PdfReport) {
+        viewModelScope.launch {
+            val uri = try {
+                exporter.export(report)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w("Report export failed", e)
+                null
+            }
+            exports.send(uri)
+        }
+    }
+
     private fun refresh() {
         viewModelScope.launch {
             refreshing.value = true
+            failed.value = false
             try {
                 repo.refresh(mode.first())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w("Pipeline failed", e)
+                failed.value = true
             } finally {
                 refreshing.value = false
             }

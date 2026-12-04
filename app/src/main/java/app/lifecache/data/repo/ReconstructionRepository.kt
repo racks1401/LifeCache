@@ -5,6 +5,10 @@ import app.lifecache.data.db.LifeCacheDatabase
 import app.lifecache.data.db.toDomain
 import app.lifecache.domain.model.Contradiction
 import app.lifecache.domain.model.DataMode
+import app.lifecache.domain.graph.Graph
+import app.lifecache.domain.graph.GraphInput
+import app.lifecache.domain.graph.GraphLayout
+import app.lifecache.domain.model.Edge
 import app.lifecache.domain.model.EdgeType
 import app.lifecache.domain.model.Event
 import app.lifecache.domain.model.Feedback
@@ -83,6 +87,29 @@ class ReconstructionRepository @Inject constructor(
             }
     }
 
+    fun graph(query: ParsedQuery, mode: DataMode): Flow<Graph> {
+        val provenance = PipelineRepository.provenanceOf(mode)
+        val days = dayKeys(query)
+        return combine(
+            db.eventDao().eventsForDays(days, provenance),
+            db.edgeDao().forDays(days, provenance),
+            db.placeDao().observe(listOf(provenance)),
+        ) { events, edges, places -> Triple(events, edges, places) }.mapLatest { (events, edges, places) ->
+            val inRange = events.map { it.toDomain() }
+                .filter { it.startMs < query.range.endMs && (it.endMs > query.range.startMs || it.startMs >= query.range.startMs) }
+            val signalIds = edges.filter { it.toKind == NodeKind.SIGNAL }.map { it.toId }.distinct()
+            val documents = signalIds.chunked(SQL_CHUNK).flatMap { db.signalDao().documentsAmong(it) }
+            GraphLayout.layout(
+                GraphInput(
+                    events = inRange,
+                    edges = edges.map { Edge(it.fromId, it.toId, it.type, it.weight, it.fromKind, it.toKind) },
+                    placeLabels = places.associate { it.id to it.label },
+                    documents = documents.associate { it.id to it.title },
+                ),
+            )
+        }
+    }
+
     // Rows are rebuilt on every run, so the sheet follows the stable key rather than the row id.
     fun evidence(key: String, dayKey: String, mode: DataMode): Flow<EvidenceDetail?> =
         db.eventDao().byKey(key, dayKey, PipelineRepository.provenanceOf(mode)).flatMapLatest { e ->
@@ -158,6 +185,7 @@ class ReconstructionRepository @Inject constructor(
     }
 
     companion object {
+        private const val SQL_CHUNK = 500
         private const val LABEL_WEIGHT = 2.0
         private const val SIGNAL_WEIGHT = 1.0
     }

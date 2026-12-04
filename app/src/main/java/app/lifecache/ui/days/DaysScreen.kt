@@ -81,7 +81,7 @@ fun DaysScreen(
     val reconState by recon.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.selected) { state.selected?.let(recon::loadDay) }
     DaysContent(state, viewModel::select, viewModel::setView) {
-        ReconstructionContent(reconState, recon::editSpan, recon::setView, recon::select, Modifier.fillMaxSize(), showQueryChip = false)
+        ReconstructionContent(reconState, recon::editSpan, recon::setView, recon::select, Modifier.fillMaxSize(), showQueryChip = false, onRetry = recon::retry)
     }
     EvidenceHost(reconState, recon)
 }

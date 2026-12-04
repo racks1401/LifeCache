@@ -21,6 +21,8 @@ data class Bounds(val minMs: Long?, val maxMs: Long?)
 
 data class EventSourceRow(val eventId: Long, val sourceType: SourceType)
 
+data class DocumentTitle(val id: Long, val title: String)
+
 data class EventSignalRow(val eventId: Long, val signalId: Long)
 
 @Dao
@@ -81,6 +83,9 @@ interface SignalDao {
         "SELECT s.* FROM signals s JOIN event_signals es ON es.signalId = s.id WHERE es.eventId = :eventId ORDER BY s.startMs, s.id",
     )
     fun signalsForEvent(eventId: Long): Flow<List<SignalEntity>>
+
+    @Query("SELECT id, title FROM signals WHERE sourceType = 'DOCUMENT' AND id IN (:ids)")
+    suspend fun documentsAmong(ids: List<Long>): List<DocumentTitle>
 
     @Query("SELECT * FROM signals WHERE id IN (:ids) ORDER BY startMs, id")
     fun byIds(ids: List<Long>): Flow<List<SignalEntity>>
@@ -241,6 +246,9 @@ interface EdgeDao {
 
     @Query("SELECT * FROM edges WHERE dayKey = :dayKey AND provenance = :provenance")
     suspend fun fromDay(dayKey: String, provenance: Provenance): List<EdgeEntity>
+
+    @Query("SELECT * FROM edges WHERE dayKey IN (:dayKeys) AND provenance = :provenance")
+    fun forDays(dayKeys: List<String>, provenance: Provenance): Flow<List<EdgeEntity>>
 
     @Query("SELECT * FROM edges WHERE fromKind = 'EVENT' AND fromId = :eventId")
     fun from(eventId: Long): Flow<List<EdgeEntity>>

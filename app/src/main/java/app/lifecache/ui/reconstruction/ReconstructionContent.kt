@@ -27,6 +27,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -72,6 +73,7 @@ import app.lifecache.ui.components.bandLabel
 import app.lifecache.ui.components.evidenceColor
 import app.lifecache.ui.components.evidenceOutline
 import app.lifecache.ui.components.formatConfidence
+import app.lifecache.ui.graph.GraphView
 import app.lifecache.ui.theme.LifeCacheTheme
 import app.lifecache.ui.theme.Spacing
 import app.lifecache.ui.theme.TimeTextStyle
@@ -96,6 +98,7 @@ fun ReconstructionContent(
     modifier: Modifier = Modifier,
     showQueryChip: Boolean = true,
     header: (LazyListScope.() -> Unit)? = null,
+    onRetry: () -> Unit = {},
 ) {
     val zone = ZoneId.of(state.zoneId)
     val result = state.result
@@ -121,6 +124,7 @@ fun ReconstructionContent(
         if (showQueryChip && q != null) item(key = "query") {
             QueryChips(q, onEdit = { editing = true })
         }
+        if (state.failed) item(key = "failed") { FailedCard(onRetry) }
         item(key = "summary") { SummaryCard(result, state.refreshing, zone) }
         item(key = "coverage") { CoverageSection(result) }
         item(key = "toggle") {
@@ -135,9 +139,7 @@ fun ReconstructionContent(
             }
         }
         if (state.view == ResultView.GRAPH) {
-            item(key = "graph") {
-                Text(stringResource(R.string.graph_coming), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            item(key = "graph") { GraphView(state.graph, onSelect) }
         } else if (result != null) {
             items(result.items, key = { keyOf(it) }) { item ->
                 when (item) {
@@ -194,6 +196,14 @@ private fun SummaryCard(result: ReconstructionResult?, refreshing: Boolean, zone
             }
         }
         if (refreshing) Text(stringResource(R.string.pipeline_running), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun FailedCard(onRetry: () -> Unit) {
+    LCCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.pipeline_failed), style = MaterialTheme.typography.bodyMedium, color = LifeCacheTheme.colors.conflict)
+        OutlinedButton(onClick = onRetry, modifier = Modifier.heightIn(min = Spacing.minTouch)) { Text(stringResource(R.string.action_retry)) }
     }
 }
 
