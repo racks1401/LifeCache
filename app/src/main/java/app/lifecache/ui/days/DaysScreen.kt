@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.lifecache.BuildConfig
 import app.lifecache.R
 import app.lifecache.domain.model.Provenance
 import app.lifecache.domain.model.SourceType
@@ -102,14 +103,17 @@ fun DaysContent(
             modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.m),
         )
         DayStrip(state.days, state.selected, onSelect)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.s)) {
-            DaysView.entries.forEachIndexed { i, v ->
-                SegmentedButton(
-                    selected = state.view == v,
-                    onClick = { onView(v) },
-                    shape = SegmentedButtonDefaults.itemShape(i, DaysView.entries.size),
-                ) {
-                    Text(stringResource(if (v == DaysView.EVENTS) R.string.days_view_events else R.string.days_view_raw))
+        // The raw signal list is a debugging aid and is left out of release builds.
+        if (BuildConfig.DEBUG) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.s)) {
+                DaysView.entries.forEachIndexed { i, v ->
+                    SegmentedButton(
+                        selected = state.view == v,
+                        onClick = { onView(v) },
+                        shape = SegmentedButtonDefaults.itemShape(i, DaysView.entries.size),
+                    ) {
+                        Text(stringResource(if (v == DaysView.EVENTS) R.string.days_view_events else R.string.days_view_raw))
+                    }
                 }
             }
         }

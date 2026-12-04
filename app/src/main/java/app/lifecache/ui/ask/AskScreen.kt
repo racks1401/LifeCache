@@ -83,6 +83,9 @@ fun AskContent(state: AskUiState, onSubmit: (String) -> Unit, modifier: Modifier
             modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch),
         ) { Text(stringResource(R.string.ask_submit)) }
         if (state.running || state.stagesDone.isNotEmpty()) StageRow(state.stagesDone)
+        if (state.failed) {
+            Text(stringResource(R.string.ask_failed), style = MaterialTheme.typography.bodyMedium, color = LifeCacheTheme.colors.conflict)
+        }
         if (state.suggestions.isNotEmpty()) {
             SectionHeader(stringResource(R.string.ask_suggestions))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {

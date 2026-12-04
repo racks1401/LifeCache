@@ -33,6 +33,8 @@ class IngestWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val current = settings.current()
+        // Nothing is read before onboarding, including right after everything was deleted.
+        if (!current.onboardingDone) return Result.success()
         val sources = registry.real.values.filter { current.isEnabled(it.type) }
         val today = clock.now().atZone(clock.zone()).toLocalDate()
         val range = TimeRange.ofDays(today, DAYS, clock.zone())

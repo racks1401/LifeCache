@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">LifeCache</string>
+    <string name="tagline">Remembers what happened. Admits what it doesn\'t know.</string>
     <string name="tab_ask">Ask</string>
     <string name="tab_days">Days</string>
     <string name="tab_sources">Sources</string>
@@ -242,6 +243,7 @@
     <string name="legend_derived">Inferred from</string>
     <string name="legend_conflict">Conflict</string>
     <string name="legend_link">Order, place or file link</string>
+    <string name="ask_failed">Something went wrong while reading your records. Try again.</string>
     <string name="pipeline_failed">The timeline could not be rebuilt. What you see may be out of date.</string>
     <string name="action_retry">Try again</string>
     <string name="no_evidence">No evidence</string>
@@ -312,7 +314,39 @@
     <string name="ask_title">What happened?</string>
     <string name="ask_hint">What happened…?</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_placeholder_body">LifeCache has no internet permission and keeps everything on this phone. The full privacy checklist arrives in a later version.</string>
+    <string name="privacy_no_network">No network permission. This app cannot send anything anywhere.</string>
+    <string name="privacy_has_network">Network permission present: %1$s</string>
+    <string name="privacy_on_device">All data stays on this device.</string>
+    <string name="privacy_no_copies">Photos and audio are never copied. Only references and details are stored.</string>
+    <string name="privacy_check_ok">Passed</string>
+    <string name="privacy_check_problem">Problem</string>
+    <string name="privacy_db_size">Database size: %1$s</string>
+    <string name="privacy_signal_count">Stored signals: %1$d</string>
+    <string name="privacy_screen_protection">Screen protection</string>
+    <string name="privacy_screen_protection_body">Blocks screenshots and screen recording of LifeCache.</string>
+    <string name="privacy_delete">Delete everything</string>
+    <string name="privacy_deleting">Deleting</string>
+    <string name="privacy_delete_title">Delete everything?</string>
+    <string name="privacy_delete_body">This removes all records, answers, choices and settings LifeCache has stored, and folder access you gave it. Your own photos and files are not touched. This cannot be undone.</string>
+    <string name="evaluation_title">Evaluation</string>
+    <string name="evaluation_note">A synthetic benchmark: made-up weeks with added noise and planted faults. It is not a measure of accuracy on real data.</string>
+    <string name="evaluation_run">Run evaluation</string>
+    <string name="evaluation_rerun">Run again</string>
+    <string name="evaluation_empty">Not run yet.</string>
+    <string name="evaluation_failed">The evaluation could not finish. Try again.</string>
+    <string name="evaluation_basis">%1$d synthetic weeks, %2$d true events, %3$d predicted events, %4$d planted conflicts.</string>
+    <string name="evaluation_reliability">Reliability: how often each confidence range was right</string>
+    <string name="evaluation_bin">Confidence %1$d to %2$d%%: right %3$d%% of %4$d</string>
+    <string name="evaluation_at_least">Target: at least %1$s</string>
+    <string name="evaluation_at_most">Target: at most %1$s</string>
+    <string name="evaluation_met">Met</string>
+    <string name="evaluation_missed">Missed</string>
+    <string name="metric_recall">Event recall</string>
+    <string name="metric_precision">Event precision</string>
+    <string name="metric_boundary">Mean boundary error, minutes</string>
+    <string name="metric_inference">Inference precision</string>
+    <string name="metric_ece">Calibration error (ECE)</string>
+    <string name="metric_contradiction">Planted conflict recall</string>
     <string name="sync_channel_name">Sync</string>
     <string name="sync_notification_title">Reading your sources</string>
 </resources>

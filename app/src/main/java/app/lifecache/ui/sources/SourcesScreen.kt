@@ -35,6 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.lifecache.BuildConfig
 import app.lifecache.R
 import app.lifecache.domain.model.DataMode
 import app.lifecache.domain.model.SourceType
@@ -149,7 +150,7 @@ fun SourcesContent(
         state.message?.let { msg ->
             item { ImportMessage(msg, onDismissMessage) }
         }
-        item { PipelineRow(state, onRunPipeline) }
+        if (BuildConfig.DEBUG) item { PipelineRow(state, onRunPipeline) }
         if (state.syncing) {
             item {
                 Text(stringResource(R.string.syncing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

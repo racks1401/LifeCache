@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable object DaysRoute
 @Serializable object SourcesRoute
 @Serializable object PrivacyRoute
+@Serializable object EvaluationRoute
 @Serializable data class ReconstructionRoute(val query: String)
 
 enum class Tab(val route: Any, val icon: ImageVector, @StringRes val label: Int) {

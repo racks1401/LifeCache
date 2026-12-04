@@ -2,7 +2,9 @@ package app.lifecache.ui.ask
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.lifecache.core.logging.Logger
 import app.lifecache.core.time.Clock
+import kotlinx.coroutines.CancellationException
 import app.lifecache.data.db.SignalDao
 import app.lifecache.data.repo.ReconstructionRepository
 import app.lifecache.data.repo.SettingsRepository
@@ -46,6 +48,7 @@ data class AskUiState(
     val suggestions: List<Suggestion> = emptyList(),
     val recent: List<String> = emptyList(),
     val sourceCounts: Map<SourceType, Int> = emptyMap(),
+    val failed: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,6 +61,7 @@ class AskViewModel @Inject constructor(
 ) : ViewModel() {
     private val running = MutableStateFlow(false)
     private val stages = MutableStateFlow<Set<String>>(emptySet())
+    private val failed = MutableStateFlow(false)
     private val navigation = Channel<String>(Channel.BUFFERED)
     val navigate: Flow<String> = navigation.receiveAsFlow()
 
@@ -88,8 +92,10 @@ class AskViewModel @Inject constructor(
         }
     }
 
-    val state: StateFlow<AskUiState> = combine(running, stages, suggestions, settings.settings, counts) { r, s, sg, set, c ->
-        AskUiState(r, s, sg, set.recentQuestions, c)
+    private val progress = combine(running, stages, failed) { r, s, f -> Triple(r, s, f) }
+
+    val state: StateFlow<AskUiState> = combine(progress, suggestions, settings.settings, counts) { (r, s, f), sg, set, c ->
+        AskUiState(r, s, sg, set.recentQuestions, c, f)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AskUiState())
 
     fun submit(text: String) {
@@ -98,6 +104,7 @@ class AskViewModel @Inject constructor(
         viewModelScope.launch {
             running.value = true
             stages.value = emptySet()
+            failed.value = false
             val started = clock.nowMs()
             try {
                 repo.refresh(mode.first()) { stage -> if (stage in PipelineRunner.PROGRESS) stages.update { it + stage } }
@@ -107,6 +114,12 @@ class AskViewModel @Inject constructor(
                 if (remaining > 0) delay(remaining)
                 settings.addRecentQuestion(question)
                 navigation.send(question)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w("Question failed", e)
+                stages.value = emptySet()
+                failed.value = true
             } finally {
                 running.value = false
             }

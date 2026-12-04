@@ -79,6 +79,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
 
     suspend fun setScreenProtection(on: Boolean) = context.dataStore.edit { it[Keys.screenProtection] = on }
 
+    suspend fun clear() = context.dataStore.edit { it.clear() }
+
     suspend fun addRecentQuestion(text: String) = context.dataStore.edit { p ->
         val current = p[Keys.recent]?.split(RECENT_SEPARATOR).orEmpty()
         p[Keys.recent] = (listOf(text) + current.filter { !it.equals(text, ignoreCase = true) })

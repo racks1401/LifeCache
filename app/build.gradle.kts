@@ -27,6 +27,8 @@ android {
 
     buildTypes {
         release {
+            // A debug-key signature is enough for the hackathon APK.
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = false
             }
@@ -120,13 +122,20 @@ abstract class CheckNoInternetTask : DefaultTask() {
     }
 }
 
+val checkNoInternet = tasks.register("checkNoInternet") {
+    group = "verification"
+    description = "Fails if any merged manifest declares network permissions."
+}
+
 androidComponents {
-    onVariants(selector().withName("debug")) { variant ->
-        tasks.register<CheckNoInternetTask>("checkNoInternet") {
+    onVariants { variant ->
+        val name = "checkNoInternet" + variant.name.replaceFirstChar(Char::uppercase)
+        val check = tasks.register<CheckNoInternetTask>(name) {
             group = "verification"
-            description = "Fails if the merged debug manifest declares network permissions."
+            description = "Fails if the merged ${variant.name} manifest declares network permissions."
             mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
         }
+        checkNoInternet.configure { dependsOn(check) }
     }
 }
 
