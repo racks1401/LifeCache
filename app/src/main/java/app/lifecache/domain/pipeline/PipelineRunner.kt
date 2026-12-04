@@ -177,7 +177,7 @@ class PipelineRunner(
     ).joinToString("|")
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val STAGE_HASH = "hash"
         const val STAGE_ALIGN = "align"
         const val STAGE_OUTLIER = "outliers"

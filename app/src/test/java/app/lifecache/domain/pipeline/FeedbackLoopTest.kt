@@ -84,6 +84,14 @@ class FeedbackLoopTest {
         assertTrue(trustedObserved.events.none { it.label == "Likely: Team sync" })
     }
 
+    @Test fun unknownVenueIsNotSupportedByAStayAtANamedPlace() {
+        val plan = signals.first { it.title == "Project Presentation" }
+        val elsewhere = signals.map { if (it.id == plan.id) it.copy(text = "City Cinema", metaJson = """{"location":"City Cinema"}""") else it }
+        val out = runner.runForRange(range, PipelineInput(elsewhere, Fixtures.demoPlaces(world), emptyMap(), Provenance.DEMO))
+        val r1 = day(out, hero).events.singleOrNull { it.label == "Likely: Project Presentation" }
+        assertTrue("got ${r1?.confidence}", r1 == null || r1.confidence <= 0.35 + 1e-9)
+    }
+
     @Test fun renameChangesTheLabel() {
         val key = r3(run()).key
         assertEquals("Demo day", day(run(key to Feedback.RENAME), hero).events.single { it.key == key }.label)

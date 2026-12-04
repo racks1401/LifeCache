@@ -4,6 +4,7 @@ import app.lifecache.domain.model.ContradictionType
 import app.lifecache.domain.model.EventKind
 import app.lifecache.domain.model.EvidenceClass
 import app.lifecache.domain.model.InferenceRule
+import app.lifecache.domain.model.LabelSource
 import app.lifecache.domain.model.PipelineConfig
 import app.lifecache.domain.model.Resolution
 import app.lifecache.domain.model.Signal
@@ -72,7 +73,13 @@ class GapInferencer(
         if (direct.any { !it.hidden && it.label.equals(plan.title, ignoreCase = true) }) return@mapNotNull null
         val planned = detector.plannedPlace(plan, places)
         val stays = direct.filter { it.isStay && !it.hidden && ContradictionDetector.overlap(it.startMs, it.endMs, plan.startMs, end) > 0 }
-        val fitting = if (conflict != null || planned == null) stays else stays.filter { it.placeKey == planned.key }
+        val location = ContradictionDetector.location(plan)
+        val fitting = when {
+            conflict != null || location == null -> stays
+            planned != null -> stays.filter { it.placeKey == planned.key }
+            // An unknown venue can be an unnamed or numbered place, never Home, Campus or a place the user named.
+            else -> stays.filter { s -> s.placeKey == null || places.firstOrNull { it.key == s.placeKey }?.let(::isAnonymous) != false }
+        }
         val overlapMs = fitting.sumOf { ContradictionDetector.overlap(it.startMs, it.endMs, plan.startMs, end) }
         val fraction = (overlapMs.toDouble() / window).coerceAtMost(1.0)
         val moments = direct.filter { it.kind == EventKind.MOMENT && !it.hidden && it.startMs >= plan.startMs && it.startMs < end }
@@ -206,6 +213,9 @@ class GapInferencer(
                 .minByOrNull { GeoMath.distanceM(lat, lon, it.centerLat, it.centerLon) }
 
     private fun isHome(p: PlaceDraft) = p.label.equals(text.placeHome(), ignoreCase = true)
+
+    private fun isAnonymous(p: PlaceDraft) = p.labelSource == LabelSource.AUTO &&
+        !p.label.equals(text.placeHome(), ignoreCase = true) && !p.label.equals(text.placeCampus(), ignoreCase = true)
 
     private fun spansNight(gap: Gap): Boolean {
         val first = Instant.ofEpochMilli(gap.start).atZone(zone).toLocalDate().minusDays(1)
