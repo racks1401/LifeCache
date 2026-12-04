@@ -45,6 +45,7 @@ Timeline*.json
 Location History*/
 Takeout/
 WhatsApp Chat*.txt
+!/app/src/test/resources/import/*
 /personal/
 /exports/
 /data/

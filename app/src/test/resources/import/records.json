@@ -1,0 +1,9 @@
+{
+  "locations": [
+    {"latitudeE7": 128400000, "longitudeE7": 801500000, "accuracy": 12, "timestamp": "2026-11-26T03:10:00.000Z", "source": "WIFI"},
+    {"latitudeE7": 128401000, "longitudeE7": 801501000, "accuracy": 20, "timestampMs": "1795670100000", "activity": [{"timestamp": "x", "activity": [{"type": "STILL", "confidence": 90}]}]},
+    {"latitudeE7": 128402000, "longitudeE7": 801502000, "timestamp": "2026-11-26T03:20:00Z"},
+    {"latitudeE7": 0, "longitudeE7": 0, "timestamp": "2026-11-26T03:25:00Z"},
+    {"note": "no coordinates"}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2026-11-26T09:00:00.000+05:30",
+      "endTime": "2026-11-26T10:00:00.000+05:30",
+      "timelinePath": [
+        {"point": "12.8400000°, 80.1500000°", "time": "2026-11-26T09:05:00.000+05:30"},
+        {"point": "12.8410000°, 80.1510000°", "time": "2026-11-26T09:10:00.000+05:30"}
+      ]
+    },
+    {
+      "startTime": "2026-11-26T10:00:00.000+05:30",
+      "endTime": "2026-11-26T12:00:00.000+05:30",
+      "startTimeTimezoneUtcOffsetMinutes": 330,
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.9,
+        "topCandidate": {
+          "placeId": "abc",
+          "semanticType": "UNKNOWN",
+          "probability": 0.8,
+          "placeLocation": {"latLng": "12.8462880°, 80.1546060°"}
+        }
+      }
+    },
+    {
+      "startTime": "2026-11-26T12:00:00.000+05:30",
+      "endTime": "2026-11-26T12:15:00.000+05:30",
+      "activity": {
+        "start": {"latLng": "12.8462880°, 80.1546060°"},
+        "end": {"latLng": "12.8444910°, 80.1573700°"},
+        "distanceMeters": 400,
+        "topCandidate": {"type": "WALKING", "probability": 0.9}
+      }
+    }
+  ],
+  "rawSignals": [
+    {"position": {"LatLng": "12.8444000°, 80.1573000°", "accuracyMeters": 15, "altitudeMeters": 20, "source": "WIFI", "timestamp": "2026-11-26T12:20:00.000+05:30"}},
+    {"wifiScan": {"deliveryTime": "2026-11-26T12:21:00.000+05:30", "devicesRecords": []}}
+  ],
+  "userLocationProfile": {"frequentPlaces": [{"placeId": "abc", "placeLocation": "12.84°, 80.15°", "label": "HOME"}]}
+}

@@ -1,0 +1,9 @@
+[
+  {"endTime": "2026-11-26T10:00:00.000+05:30", "startTime": "2026-11-26T09:00:00.000+05:30",
+   "timelinePath": [{"point": "geo:12.840000,80.150000", "durationMinutesOffsetFromStartTime": "5"},
+                    {"point": "geo:12.841000,80.151000", "durationMinutesOffsetFromStartTime": "10"}]},
+  {"endTime": "2026-11-26T12:00:00.000+05:30", "startTime": "2026-11-26T10:00:00.000+05:30",
+   "visit": {"hierarchyLevel": "0", "topCandidate": {"probability": "0.8", "semanticType": "Unknown", "placeID": "abc", "placeLocation": "geo:12.846288,80.154606"}, "probability": "0.9"}},
+  {"endTime": "2026-11-26T12:15:00.000+05:30", "startTime": "2026-11-26T12:00:00.000+05:30",
+   "activity": {"probability": "0.9", "end": "geo:12.844491,80.157370", "topCandidate": {"type": "walking", "probability": "0.9"}, "distanceMeters": "400", "start": "geo:12.846288,80.154606"}}
+]
