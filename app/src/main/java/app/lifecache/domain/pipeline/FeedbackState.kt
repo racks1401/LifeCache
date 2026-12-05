@@ -40,7 +40,6 @@ class FeedbackState(entries: List<FeedbackEntry>, private val config: PipelineCo
 
     fun apply(c: DraftContradiction): DraftContradiction = resolution(c.key)?.let { c.copy(resolution = it) } ?: c
 
-    // Applies confirm, reject and rename to a built event.
     fun apply(e: DraftEvent): DraftEvent {
         var out = e
         rename(e.key)?.let { out = out.copy(label = it) }

@@ -87,16 +87,33 @@ class ReconstructionViewModel @Inject constructor(
         if (s == null) flowOf(null) else repo.evidence(s.first, s.second, m)
     }
 
-    private data class Ui(val q: ParsedQuery?, val busy: Boolean, val v: ResultView, val sel: Pair<String, String>?)
+    private data class ScreenSelection(
+        val query: ParsedQuery?,
+        val refreshing: Boolean,
+        val view: ResultView,
+        val selected: Pair<String, String>?,
+    )
+
+    private val screenSelection = combine(query, refreshing, view, selected, ::ScreenSelection)
 
     val state: StateFlow<ReconstructionUiState> = combine(
-        combine(query, refreshing, view, selected) { q, r, v, s -> Ui(q, r, v, s) },
+        screenSelection,
         result,
         evidence,
         graph,
         failed,
-    ) { ui, r, e, g, f ->
-        ReconstructionUiState(ui.q, r?.takeIf { it.query == ui.q }, ui.busy, ui.v, ui.sel, e?.takeIf { ui.sel != null && it.event.key == ui.sel.first }, g, f, clock.zone().id)
+    ) { screen, result, evidence, graph, failed ->
+        ReconstructionUiState(
+            query = screen.query,
+            result = result?.takeIf { it.query == screen.query },
+            refreshing = screen.refreshing,
+            view = screen.view,
+            selected = screen.selected,
+            evidence = evidence?.takeIf { it.event.key == screen.selected?.first },
+            graph = graph,
+            failed = failed,
+            zoneId = clock.zone().id,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ReconstructionUiState(zoneId = clock.zone().id))
 
     init {

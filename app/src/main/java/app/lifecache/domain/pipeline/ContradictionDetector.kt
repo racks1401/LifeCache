@@ -35,7 +35,6 @@ class ContradictionDetector(private val config: PipelineConfig, private val text
         }
     }
 
-    // Two stays at different places closer in time than travel allows.
     fun impossibleStays(events: List<DraftEvent>, known: Set<String>): List<DraftContradiction> =
         events.filter { it.isStay && it.startLat != null }.sortedBy { it.startMs }.zipWithNext().mapNotNull { (a, b) ->
             if (a.placeKey != null && a.placeKey == b.placeKey) return@mapNotNull null

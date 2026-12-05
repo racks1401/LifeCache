@@ -10,7 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-// Removes everything the app has stored: database, settings, caches, folder grants and queued work.
 class DataWiper @Inject constructor(
     @ApplicationContext private val context: Context,
     private val db: LifeCacheDatabase,
