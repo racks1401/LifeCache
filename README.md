@@ -96,6 +96,8 @@ Every number lives in `PipelineConfig`.
 
 ## Build and run
 
+The release build was tested on a Galaxy S23. Android reported a 794 ms cold launch after a fresh install. The on-device test processed 2,000 synthetic signals in 189 ms. The demo query and graph took 24 ms and 7 ms respectively. The hero report rendered as two pages in Android's print preview, with readable evidence labels and intact cards across the page break.
+
 Needs Android Studio (JDK 17 or newer) and the Android SDK. Android 8.0 (API 26) or newer.
 
 ```powershell
