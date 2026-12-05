@@ -22,6 +22,18 @@ Every line says which it is.
 
 You can confirm or reject an inference, resolve a conflict between two claims, and the choice survives rebuilding.
 
+## Demo screenshots
+
+The screenshots show LifeCache with its synthetic demo data.
+
+| Ask | Timeline | Evidence sheet |
+|---|---|---|
+| <img src="docs/screenshots/01-ask.png" width="250" alt="Ask screen with suggestions and source counts"> | <img src="docs/screenshots/02-timeline.png" width="250" alt="Demo timeline with coverage and the Seminar Hall stay"> | <img src="docs/screenshots/03-inferred.png" width="250" alt="Evidence sheet explaining the inferred presentation"> |
+
+| Conflict resolution | Experience graph | Privacy |
+|---|---|---|
+| <img src="docs/screenshots/04-conflict.png" width="250" alt="Team sync conflict with buttons for both claims"> | <img src="docs/screenshots/05-graph.png" width="250" alt="Experience graph with solid direct nodes and dashed inferred nodes"> | <img src="docs/screenshots/06-privacy.png" width="250" alt="Privacy screen confirming the app has no network permission"> |
+
 ## Architecture
 
 ```mermaid
