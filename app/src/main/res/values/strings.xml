@@ -170,6 +170,7 @@
     <string name="ask_submit">Ask</string>
     <string name="ask_suggestions">Try</string>
     <string name="ask_recent">Recent questions</string>
+    <string name="ask_remove_recent">Delete question</string>
     <string name="ask_yesterday">Yesterday</string>
     <string name="ask_this_morning">This morning</string>
     <string name="ask_today">Today</string>

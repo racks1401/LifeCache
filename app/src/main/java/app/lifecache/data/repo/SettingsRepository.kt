@@ -87,6 +87,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             .filter { it.isNotBlank() }.take(MAX_RECENT).joinToString(RECENT_SEPARATOR)
     }
 
+    suspend fun removeRecentQuestion(text: String) = context.dataStore.edit { p ->
+        p[Keys.recent] = p[Keys.recent]?.split(RECENT_SEPARATOR).orEmpty()
+            .filterNot { it == text }.joinToString(RECENT_SEPARATOR)
+    }
+
     suspend fun setSmsEnabled(on: Boolean) = context.dataStore.edit { it[Keys.sms] = on }
 
     suspend fun addDocumentFolder(uri: String) = context.dataStore.edit { p ->

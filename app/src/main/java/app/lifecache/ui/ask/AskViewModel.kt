@@ -126,6 +126,10 @@ class AskViewModel @Inject constructor(
         }
     }
 
+    fun removeRecentQuestion(text: String) {
+        viewModelScope.launch { settings.removeRecentQuestion(text) }
+    }
+
     companion object {
         const val MIN_DISPLAY_MS = 400L
         private const val SUGGESTION_DAYS = 8L

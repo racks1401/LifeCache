@@ -1,6 +1,7 @@
 package app.lifecache.ui.ask
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,10 +19,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -55,13 +58,22 @@ import java.time.format.TextStyle
 fun AskScreen(onAsk: (String) -> Unit, viewModel: AskViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.navigate.collect(onAsk) }
-    AskContent(state, viewModel::submit)
+    AskContent(state, viewModel::submit, viewModel::removeRecentQuestion)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun AskContent(state: AskUiState, onSubmit: (String) -> Unit, modifier: Modifier = Modifier) {
+fun AskContent(
+    state: AskUiState,
+    onSubmit: (String) -> Unit,
+    onDeleteRecent: (String) -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     var text by rememberSaveable { mutableStateOf("") }
+    var selectedRecent by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.recent) {
+        if (selectedRecent !in state.recent) selectedRecent = null
+    }
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screen),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
@@ -103,12 +115,24 @@ fun AskContent(state: AskUiState, onSubmit: (String) -> Unit, modifier: Modifier
             SectionHeader(stringResource(R.string.ask_recent))
             state.recent.forEach { q ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch).clickable(enabled = !state.running) { onSubmit(q) },
+                    Modifier.fillMaxWidth().heightIn(min = Spacing.minTouch).combinedClickable(
+                        enabled = !state.running,
+                        onClick = { onSubmit(q) },
+                        onLongClick = { selectedRecent = q },
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {
                     Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(q, style = MaterialTheme.typography.bodyMedium)
+                    Text(q, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    if (selectedRecent == q) {
+                        IconButton(onClick = {
+                            selectedRecent = null
+                            onDeleteRecent(q)
+                        }) {
+                            Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.ask_remove_recent))
+                        }
+                    }
                 }
             }
         }
